@@ -1,7 +1,10 @@
 import unittest
+from itertools import product
+
 from comch.barratt_eccles import BarrattEcclesElement
 from comch.symmetric import (
-    SymmetricGroupElement, SymmetricRing, SymmetricRingElement)
+    SymmetricGroup, SymmetricGroupElement, SymmetricRing,
+    SymmetricRingElement)
 
 
 class TestSymmetricGroup(unittest.TestCase):
@@ -24,6 +27,18 @@ class TestSymmetricGroup(unittest.TestCase):
 
     def test_pow(self):
         self.assertEqual(self.x ** 2, self.y)
+
+        # negative powers are powers of the inverse
+        x = SymmetricGroupElement((2, 3, 1))
+        self.assertEqual(x ** -1, SymmetricGroupElement((3, 1, 2)))
+        for x in SymmetricGroup.all(4):
+            identity = x ** 0
+            for m, n in product(range(-4, 5), repeat=2):
+                with self.subTest(x=x, m=m, n=n):
+                    self.assertIsInstance(x ** n, SymmetricGroupElement)
+                    self.assertEqual((x ** m) * (x ** n), x ** (m + n))
+            self.assertEqual(x * x ** -1, identity)
+            self.assertEqual(x ** -1, x.inverse())
 
     def test_compose(self):
         self.assertEqual(self.x.compose(SymmetricGroupElement((2, 1)), 3),

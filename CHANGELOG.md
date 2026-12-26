@@ -31,6 +31,8 @@ All notable changes to ComCH are documented in this file.
 - Copies of elements, made with the method `copy` or the modules `copy` and
   `pickle`, now preserve `torsion`, `convention` and other attributes. They were
   reset to their default values.
+- Negative powers of `SymmetricGroupElement` are now powers of the inverse. They
+  returned the element itself.
 
 ## 0.2.0
 

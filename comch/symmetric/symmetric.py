@@ -165,6 +165,12 @@ class SymmetricGroupElement(tuple):
     def __pow__(self, times):
         """Iterated product of *self*: *self* * ... * *self*.
 
+        PARAMETERS
+        ----------
+        times : :class:`int`
+            The number of factors. Negative values correspond to powers of the
+            inverse of *self*.
+
         RETURNS
         -------
         :class: `comch.symmetric.SymmetricGroupElement` object
@@ -175,8 +181,12 @@ class SymmetricGroupElement(tuple):
         >>> x = SymmetricGroupElement((2,3,4,5,1))
         >>> print(x**5)
         (1,2,3,4,5)
+        >>> print(x**-1)
+        (5,1,2,3,4)
 
         """
+        if times < 0:
+            return self.inverse() ** -times
         if times == 0:
             return SymmetricGroupElement(tuple(range(1, max(self) + 1)))
         answer = self

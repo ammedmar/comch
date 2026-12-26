@@ -1,5 +1,7 @@
 import unittest
-from comch.symmetric import SymmetricGroupElement, SymmetricRingElement
+from comch.barratt_eccles import BarrattEcclesElement
+from comch.symmetric import (
+    SymmetricGroupElement, SymmetricRing, SymmetricRingElement)
 
 
 class TestSymmetricGroup(unittest.TestCase):
@@ -43,8 +45,54 @@ class TestSymmetricRing(unittest.TestCase):
 
         self.assertEqual(self.x * self.y, self.x)
 
+        # the basis elements of a product are symmetric group elements, so
+        # that it can act on elements of other classes
+        for k in self.x * self.y:
+            self.assertIsInstance(k, SymmetricGroupElement)
+        rho = SymmetricRing.rotation_element(3)
+        b = BarrattEcclesElement({((1, 2, 3), (2, 1, 3)): 1})
+        self.assertEqual((rho * rho) * b, rho * (rho * b))
+        self.assertEqual((rho ** 2) * b, rho * (rho * b))
+
     def test_pow(self):
         self.assertEqual(self.x ** 2, self.y)
+
+        # coefficients and cross terms
+        self.assertEqual((2 * self.x) ** 2, 4 * self.y)
+        p = SymmetricRingElement({(4, 3, 2, 1): 1, (1, 2, 3, 4): 2})
+        self.assertEqual(p ** 2, SymmetricRingElement(
+            {(4, 3, 2, 1): 4, (1, 2, 3, 4): 5}))
+
+        # agrees with the iterated product, also for non-commuting summands
+        data = {(2, 1, 3): 1, (2, 3, 1): 2, (1, 2, 3): -1}
+        for torsion in (0, 2, 3):
+            x = SymmetricRingElement(data, torsion=torsion)
+            expected = SymmetricRing.identity_element(3, torsion=torsion)
+            for times in range(5):
+                with self.subTest(torsion=torsion, times=times):
+                    self.assertEqual(x ** times, expected)
+                    self.assertEqual((x ** times).torsion, torsion)
+                expected = expected * x
+
+        # in characteristic p, (rho - 1)^p = rho^p - 1 = 0 and
+        # (rho - 1)^(p-1) is the norm element
+        for prime in (2, 3, 5):
+            t = SymmetricRing.transposition_element(prime, torsion=prime)
+            with self.subTest(prime=prime):
+                self.assertEqual(t ** (prime - 1),
+                                 SymmetricRing.norm_element(
+                                     prime, torsion=prime))
+                self.assertFalse(t ** prime)
+
+        # zero, and independence of the result from the original
+        self.assertFalse(self.x.zero() ** 2)
+        self.assertIsNot(self.x ** 1, self.x)
+
+        # negative powers are not defined
+        for times in (-1, -2):
+            with self.subTest(times=times):
+                with self.assertRaises(ValueError):
+                    self.x ** times
 
     def test_compose(self):
         self.assertEqual(self.x.compose(SymmetricRingElement({(2, 1): 1}), 3),

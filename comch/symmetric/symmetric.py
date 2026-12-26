@@ -398,13 +398,18 @@ class SymmetricRingElement(FreeModuleElement):
 
         answer = self.zero()
         for (k1, v1), (k2, v2) in product(self.items(), other.items()):
-            answer[tuple(k1[i - 1] for i in k2)] += v1 * v2
+            answer[SymmetricGroupElement(k1[i - 1] for i in k2)] += v1 * v2
 
         answer.preferred_rep()
         return answer
 
     def __pow__(self, times):
         """Iterated product of *self*: *self* * ... * *self*.
+
+        PARAMETERS
+        ----------
+        times : :class:`int` non-negative
+            The number of factors. Negative values raise a ``ValueError``.
 
         RETURNS
         -------
@@ -415,14 +420,16 @@ class SymmetricRingElement(FreeModuleElement):
         --------
         >>> p = SymmetricRingElement({(4,3,2,1): 1, (1,2,3,4): 2})
         >>> p ** 2
-        SymmetricRingElement({(1, 2, 3, 4): 3})
+        SymmetricRingElement({(1, 2, 3, 4): 5, (4, 3, 2, 1): 4})
 
         """
+        if times < 0:
+            raise ValueError('only defined for non-negative powers')
         if times == 0:
             return SymmetricRing.identity_element(self.arity, self.torsion)
-        answer = self.zero()
-        for k, v in self.items():
-            answer += self.create({k ** times: v})
+        answer = self.create(self)
+        for i in range(times - 1):
+            answer = answer * self
         return answer
 
     def compose(self, other, position):

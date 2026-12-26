@@ -20,6 +20,11 @@ All notable changes to ComCH are documented in this file.
   have the wrong sign.
 - `BarrattEcclesElement.complexity` now returns the complexity of [BF, Section
   1.6]. It returned the degree, which is only an upper bound from arity 3 on.
+- Powers of `SymmetricRingElement` are now iterated products in the group ring.
+  Cross terms were missing and coefficients were not raised to the power.
+  Negative powers now raise a `ValueError`.
+- Products of `SymmetricRingElement` can now act on Barratt-Eccles elements.
+  Their basis elements were plain tuples, which raised an error.
 
 ## 0.2.0
 

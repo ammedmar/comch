@@ -1,3 +1,5 @@
+import copy
+import pickle
 import unittest
 from comch.barratt_eccles import BarrattEcclesElement
 from comch.cubical import CubicalElement
@@ -139,6 +141,51 @@ class TestModule(unittest.TestCase):
                         y = operation(x)
                         x.set_torsion(2)
                         self.assertEqual(y.torsion, 9)
+
+    def test_copy(self):
+        # copies and pickles preserve the class, the value and the attributes
+        x = SurjectionElement({(1, 2, 1): 2}, torsion=3,
+                              convention='McClure-Smith')
+        elements = [
+            FreeModuleElement({'a': 3, 'b': -1}),
+            FreeModuleElement({'a': 3, 'b': -1}, torsion=5),
+            FreeModuleElement(torsion=5),
+            SymmetricRingElement({(2, 1): 3}, torsion=5),
+            BarrattEcclesElement({((1, 2), (2, 1)): 3}, torsion=5),
+            SimplicialElement({((0, 1), (1, 2)): 3}, torsion=5),
+            SimplicialElement({((0, 1),): 3}, dimension=4, torsion=5),
+            CubicalElement({((2, 0), (1, 2)): 3}, torsion=5),
+            x,
+        ]
+        operations = {
+            'method': lambda x: x.copy(),
+            'copy': copy.copy,
+            'deepcopy': copy.deepcopy,
+        }
+        for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+            operations[f'pickle {protocol}'] = (
+                lambda x, protocol=protocol:
+                pickle.loads(pickle.dumps(x, protocol)))
+        for x in elements:
+            for name, operation in operations.items():
+                with self.subTest(x=repr(x), operation=name):
+                    y = operation(x)
+                    self.assertIs(type(y), type(x))
+                    self.assertEqual(list(y.items()), list(x.items()))
+                    self.assertEqual([type(k) for k in y],
+                                     [type(k) for k in x])
+                    self.assertEqual(vars(y), vars(x))
+
+                    # the copy is independent of the original
+                    attributes, value = dict(vars(x)), dict(x)
+                    y.set_torsion(1)
+                    y.convention = 'other'
+                    self.assertEqual(vars(x), attributes)
+                    self.assertEqual(dict(x), value)
+
+        # the copy of a surjection has the same boundary
+        x = SurjectionElement({(1, 2, 1, 2): 1}, convention='McClure-Smith')
+        self.assertEqual(x.copy().boundary(), x.boundary())
 
 
 if __name__ == '__main__':

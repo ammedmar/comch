@@ -1,3 +1,4 @@
+import copy
 from collections import Counter
 
 
@@ -64,6 +65,15 @@ class FreeModuleElement(Counter):
         if not isinstance(torsion, int) or isinstance(torsion, bool):
             raise TypeError('torsion must be an integer')
         return abs(torsion)
+
+    def __reduce__(self):
+        """Used by :mod:`copy` and :mod:`pickle`.
+
+        The attributes and the coefficients are restored without calling
+        :meth:`preferred_rep`, so the default torsion plays no role.
+
+        """
+        return type(self), (), self.__dict__, None, iter(self.items())
 
     def __hash__(self):
         return hash(frozenset(self))
@@ -322,6 +332,23 @@ class FreeModuleElement(Counter):
         answer.__dict__.update(self.__dict__)
         answer.preferred_rep()
         return answer
+
+    def copy(self):
+        """Copy with the same type and attribute values as *self*.
+
+        RETURNS
+        -------
+        type(*self*) object
+            The copy of *self*
+
+        EXAMPLE
+        -------
+        >>> x = FreeModuleElement({'a': 1}, torsion=2)
+        >>> x.copy().torsion
+        2
+
+        """
+        return copy.copy(self)
 
     def zero(self):
         """Initializes 0 with same type and attribute values as *self*.

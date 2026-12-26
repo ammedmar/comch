@@ -28,6 +28,9 @@ All notable changes to ComCH are documented in this file.
 - Results of operations no longer share `torsion`, `convention` and other
   attributes with the original element, so changing them in one does not
   affect the other. This concerned all classes of elements.
+- Copies of elements, made with the method `copy` or the modules `copy` and
+  `pickle`, now preserve `torsion`, `convention` and other attributes. They were
+  reset to their default values.
 
 ## 0.2.0
 

@@ -1,9 +1,11 @@
 import unittest
+from itertools import permutations, product
 from math import comb
 
 from comch.barratt_eccles import BarrattEccles
 from comch.surjection import Surjection, SurjectionElement
-from comch.symmetric import SymmetricRing, SymmetricRingElement
+from comch.symmetric import (
+    SymmetricGroupElement, SymmetricRing, SymmetricRingElement)
 from comch.simplicial import SimplicialElement, Simplicial
 from comch.cubical import Cubical
 
@@ -239,20 +241,66 @@ class TestSurjectionElement(unittest.TestCase):
         self.assertEqual(d_xy - dx_y - (-1) ** (x.degree) * x_dy, x.zero())
 
     def test_suspension(self):
-        x = SurjectionElement({(1, 3, 2, 1, 2, 3, 4): 1},
-                              convention='Berger-Fresse')
-        y = SurjectionElement({(1, 2, 3, 1, 2, 3): 1},
-                              convention='Berger-Fresse')
-        sx = x.suspension()
-        sy = y.suspension()
-        xy = x.compose(y, 1)
-        self.assertEqual(xy.suspension(), sx.compose(sy, 1))
+        def suspension(k):
+            return SurjectionElement(
+                {k: 1}, convention='Berger-Fresse').suspension()
 
-        z = SurjectionElement({(1, 2, 1, 3, 1, 2, 3): 1},
-                              convention='Berger-Fresse')
-        sz = z.suspension()
-        xz = x.compose(z, 2)
-        self.assertEqual(xz.suspension(), sx.compose(sz, 1))
+        # the first values do not form a permutation
+        self.assertFalse(suspension((1, 2, 1, 3)))
+        # the last values miss the arity
+        self.assertFalse(suspension((2, 1)))
+        self.assertFalse(suspension((3, 2, 1, 2)))
+        self.assertFalse(suspension((1, 3, 2, 1, 2)))
+        # the last values miss a smaller value
+        self.assertFalse(suspension((1, 2, 3, 2)))
+        # nonzero values
+        self.assertEqual(suspension((1, 2, 1)), {(2, 1): 1})
+        self.assertEqual(suspension((2, 1, 2)), {(1, 2): -1})
+        self.assertEqual(suspension((1, 3, 2, 1, 2, 3)), {(2, 1, 2, 3): -1})
+        self.assertEqual(suspension((2, 3, 1, 3, 2)), {(1, 3, 2): 1})
+
+    def test_suspension_chain_map(self):
+        for arity, degree in product(range(2, 5), range(1, 5)):
+            sign = (-1) ** (arity - 1)
+            for k in Surjection.basis(arity, degree):
+                x = SurjectionElement({k: 1}, convention='Berger-Fresse')
+                with self.subTest(x=k):
+                    self.assertEqual(x.boundary().suspension(),
+                                     sign * x.suspension().boundary())
+
+    def test_suspension_equivariance(self):
+        for arity, degree in ((2, 0), (2, 1), (2, 2), (3, 1), (3, 2), (3, 3)):
+            for k in Surjection.basis(arity, degree):
+                x = SurjectionElement({k: 1}, convention='Berger-Fresse')
+                for p in permutations(range(1, arity + 1)):
+                    rho = SymmetricRingElement({p: 1})
+                    sign = SymmetricGroupElement(p).sign
+                    sx = x.suspension()
+                    expected = sign * (rho * sx) if sx else sx
+                    with self.subTest(x=k, permutation=p):
+                        self.assertEqual((rho * x).suspension(), expected)
+
+    def test_suspension_compose(self):
+        # x o_i y is sent to (-1)^((s-1)(|x|+i-1)) times the composition of
+        # the images, where s is the arity of y
+        nonzero_signs = set()
+        for (r, dx), (s, dy) in product(((2, 1), (2, 2), (3, 2)), repeat=2):
+            for k1, k2 in product(Surjection.basis(r, dx),
+                                  Surjection.basis(s, dy)):
+                x = SurjectionElement({k1: 1}, convention='Berger-Fresse')
+                y = SurjectionElement({k2: 1}, convention='Berger-Fresse')
+                sx, sy = x.suspension(), y.suspension()
+                for i in range(1, r + 1):
+                    sign = (-1) ** ((s - 1) * (dx + i - 1))
+                    expected = x.zero()
+                    if sx and sy:
+                        expected = sign * sx.compose(sy, i)
+                    if expected:
+                        nonzero_signs.add(sign)
+                    with self.subTest(x=k1, y=k2, position=i):
+                        self.assertEqual(
+                            x.compose(y, i).suspension(), expected)
+        self.assertEqual(nonzero_signs, {1, -1})
 
 
 class TestSurjection(unittest.TestCase):

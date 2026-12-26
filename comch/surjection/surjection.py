@@ -719,7 +719,10 @@ class SurjectionElement(FreeModuleElement):
         Given a basis element :math:`u` in arity :math:`r` and degree :math:`d`
         the suspension is in degree :math:`d-r+1` and is :math:`0` if
         :math:`(u(1),\dots,u(r))` is not a permutation and
-        :math:`sgn(u(1),\dots,u(r)) (u(r),\dots,u(r+d))` otherwise.
+        :math:`sgn(u(1),\dots,u(r)) (u(r),\dots,u(r+d))` otherwise. In
+        particular, it is :math:`0` if :math:`(u(r),\dots,u(r+d))` does not
+        contain all of :math:`1,\dots,r`, since non-surjective sequences
+        represent :math:`0`. See 3.2.10 in [BF].
 
         RETURNS
         _______
@@ -728,9 +731,9 @@ class SurjectionElement(FreeModuleElement):
 
         EXAMPLE
         -------
-        >>> x = SurjectionElement({(1,3,2,1,2):1}, convention='Berger-Fresse')
+        >>> x = SurjectionElement({(1,3,2,1,2,3):1}, convention='Berger-Fresse')
         >>> print(x.suspension())
-        - (2,1,2)
+        - (2,1,2,3)
 
         """
         if not self:
@@ -741,6 +744,11 @@ class SurjectionElement(FreeModuleElement):
             raise NotImplementedError
         answer = self.zero()
         for k, v in self.items():
+            tail = k[self.arity - 1:]
+            # checked here since the arity of a sequence is inferred from
+            # its maximum, which is smaller if the tail misses the value r
+            if len(set(tail)) < self.arity:
+                continue
             nonzero = False
             try:
                 p = SymmetricGroupElement(k[:self.arity])
@@ -749,7 +757,7 @@ class SurjectionElement(FreeModuleElement):
             except TypeError:
                 pass
             if nonzero:
-                answer += self.create({k[self.arity - 1:]: v * sign})
+                answer += self.create({tail: v * sign})
         return answer
 
     def preferred_rep(self):

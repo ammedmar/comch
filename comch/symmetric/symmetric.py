@@ -464,7 +464,7 @@ class SymmetricRingElement(FreeModuleElement):
             if self.arity is None:
                 raise TypeError('power 0 only defined for nonzero elements '
                                 'of homogeneous arity')
-            return SymmetricRing.identity_element(self.arity, self.torsion)
+            return self.create({tuple(range(1, self.arity + 1)): 1})
         answer = self.create(self)
         for i in range(times - 1):
             answer = answer * self
@@ -486,7 +486,8 @@ class SymmetricRingElement(FreeModuleElement):
         RETURNS
         -------
         :class:`comch.symmetric.SymmetricRingElement` object
-            The composition of *self* and *other* at *position*.
+            The composition of *self* and *other* at *position*. If they have
+            different class or torsion a ``TypeError`` is raised.
 
         EXAMPLES
         --------
@@ -496,8 +497,7 @@ class SymmetricRingElement(FreeModuleElement):
         (3,2,4,1) + (2,3,4,1) - (1,3,2,4) - (1,2,3,4)
 
         """
-        if self.torsion != other.torsion:
-            raise TypeError('only defined for equal attribute torsion')
+        self._check_attributes(other)
 
         answer = self.zero()
         for (k1, v1), (k2, v2) in product(self.items(), other.items()):

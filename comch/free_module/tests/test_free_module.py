@@ -70,6 +70,35 @@ class TestModule(unittest.TestCase):
                     with self.assertRaisesRegex(TypeError, 'class'):
                         operation(self.x, y)
 
+    def test_subclass(self):
+        # these operations on elements of a subclass return elements of it,
+        # which can then be added to the original. The product s * x of a
+        # permutation s and an element x of a subclass of
+        # SymmetricRingElement does not: it is a SymmetricRingElement
+        ring = {'mul': lambda x: x * x, 'pow 0': lambda x: x ** 0,
+                'pow 2': lambda x: x ** 2}
+        operad = {'boundary': lambda x: x.boundary(),
+                  'suspension': lambda x: x.suspension(),
+                  'action': lambda x: SymmetricRingElement(
+                      {(2, 1): 1}, torsion=3) * x,
+                  'orbit': lambda x: x.orbit(),
+                  'sign orbit': lambda x: x.orbit('sign')}
+        cases = ((SymmetricRingElement, {(2, 1): 1, (1, 2): 1}, ring),
+                 (BarrattEcclesElement, {((2, 1), (1, 2)): 1}, operad),
+                 (SurjectionElement, {(2, 1, 2): 1}, operad))
+        for cls, data, operations in cases:
+            subclass = type('Subclass', (cls,), {})
+            x, y = cls(data, torsion=3), subclass(data, torsion=3)
+            for name, operation in {
+                    **operations, 'compose': lambda x: x.compose(x, 1),
+                    'compose 0': lambda x: x.compose(x.zero(), 1)}.items():
+                with self.subTest(cls=cls.__name__, operation=name):
+                    value = operation(y)
+                    self.assertIs(type(value), subclass)
+                    self.assertEqual(value, operation(x))
+                    self.assertEqual(vars(value), vars(y))
+                    self.assertIs(type(value + y), subclass)
+
     def test_rmul(self):
         self.c = 3
         self.assertEqual(3 * self.x, FreeModuleElement({'a': 9, 'b': 3}))

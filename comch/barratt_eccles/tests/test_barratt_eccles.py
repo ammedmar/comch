@@ -3,7 +3,7 @@ from itertools import permutations, product
 from math import comb
 
 from comch.barratt_eccles import BarrattEccles, BarrattEcclesElement
-from comch.cubical import Cubical
+from comch.cubical import Cubical, CubicalElement
 from comch.free_module import FreeModuleElement
 from comch.simplicial import Simplicial, SimplicialElement
 from comch.symmetric import (
@@ -124,6 +124,17 @@ class TestBarrattEcclesElement(unittest.TestCase):
                     a.compose(b.create(b).set_torsion(7), 1)
         with self.assertRaisesRegex(TypeError, 'homogeneous'):
             x.create(mixed).compose(x, 1)
+
+    def test_compose_class(self):
+        # defined only between elements of the same class, also for zero
+        x = BarrattEcclesElement({((1, 2), (2, 1)): 1})
+        for y in (x.table_reduction(), SymmetricRingElement({(1, 2): 1}),
+                  CubicalElement({((2, 1), (1, 0)): 1}), CubicalElement(),
+                  FreeModuleElement(x)):
+            for z in (x, x.zero()):
+                with self.subTest(x=z, y=y):
+                    with self.assertRaisesRegex(TypeError, 'class'):
+                        z.compose(y, 1)
 
     def test_suspension(self):
         def suspension(k):

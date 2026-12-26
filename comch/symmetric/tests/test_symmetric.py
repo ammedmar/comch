@@ -3,6 +3,7 @@ from itertools import product
 
 from comch.barratt_eccles import BarrattEcclesElement
 from comch.cubical import CubicalElement
+from comch.free_module import FreeModuleElement
 from comch.simplicial import SimplicialElement
 from comch.surjection import SurjectionElement
 from comch.symmetric import (
@@ -100,6 +101,17 @@ class TestSymmetricRing(unittest.TestCase):
             with self.subTest(a=a):
                 self.assertEqual(a * zero, zero)
                 self.assertEqual(zero * a, zero)
+
+    def test_compose_class(self):
+        # defined only between elements of the same class, also for zero
+        x = SymmetricRingElement({(2, 1): 1})
+        for y in (SurjectionElement({(1, 2, 1): 1}), SurjectionElement(),
+                  BarrattEcclesElement({((1, 2),): 1}),
+                  FreeModuleElement({(1, 2): 1})):
+            for z in (x, x.zero()):
+                with self.subTest(x=z, y=y):
+                    with self.assertRaisesRegex(TypeError, 'class'):
+                        z.compose(y, 1)
 
     def test_action_arity(self):
         # the action is only defined between elements of the same arity

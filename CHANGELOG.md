@@ -39,6 +39,15 @@ All notable changes to ComCH are documented in this file.
   one of them is zero or a plain `FreeModuleElement`. They returned an element of
   the class of the first, or failed with an unrelated error. The composition of
   a surjection with an element of another class also raises a `TypeError`.
+- The compositions of symmetric ring elements and of Barratt-Eccles elements with
+  elements of other classes now also raise a `TypeError`. Some returned
+  meaningless values, and others failed with an unrelated error. A few were
+  correct, for example with a plain `FreeModuleElement`, or between a subclass
+  defined by the user and its parent; one of the elements must now be converted
+  first, for example with `create`.
+- `BarrattEcclesElement.orbit` and the power 0 of a `SymmetricRingElement` now
+  return an element of the class of the original also for subclasses defined by
+  the user. The values are unchanged.
 - Powers of `SymmetricRingElement` are now iterated products in the group ring.
   Cross terms were missing and coefficients were not raised to the power.
   Negative powers now raise a `ValueError`.

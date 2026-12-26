@@ -299,13 +299,13 @@ class BarrattEcclesElement(FreeModuleElement):
         if not self:
             return self.zero()
 
-        answer = BarrattEcclesElement(torsion=self.torsion)
+        answer = self.zero()
         for k, v in self.items():
             inverse = tuple(k[0].index(i + 1) + 1 for i in range(len(k[0])))
             permutation = SymmetricRingElement({inverse: 1}, torsion=self.torsion)
             if representation == 'sign':
                 permutation = k[0].sign * permutation
-            answer += permutation * BarrattEcclesElement({k: v}, torsion=self.torsion)
+            answer += permutation * self.create({k: v})
 
         return answer
 
@@ -345,7 +345,8 @@ class BarrattEcclesElement(FreeModuleElement):
         _______
         :class:`comch.barratt_eccles.BarrattEcclesElement`
             The operadic composition of *self* and *other*. It is zero if
-            either of them is zero.
+            either of them is zero. If they have different class or torsion a
+            ``TypeError`` is raised.
 
         EXAMPLE
         -------
@@ -386,8 +387,7 @@ class BarrattEcclesElement(FreeModuleElement):
                     sign_exp += len([v for v in vectors[idx + 1:] if v == (1, 0)])
             return (-1) ** (sign_exp)
 
-        if self.torsion != other.torsion:
-            raise TypeError('only defined for equal attribute torsion')
+        self._check_attributes(other)
         if not self or not other:
             return self.zero()
         check_input(self, other, position)

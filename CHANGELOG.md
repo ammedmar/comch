@@ -65,6 +65,8 @@ All notable changes to ComCH are documented in this file.
   another ring, nor `may_steenrod_map` and Steenrod representatives with a
   given torsion. Coefficients were first reduced modulo the default torsion.
   With default torsion 1, `Surjection.basis` returned an empty list.
+- `may_steenrod_map` is now zero in negative degrees, for Barratt-Eccles and
+  surjection elements. It raised a `RecursionError`.
 - The documentation of `complexity`, for Barratt-Eccles and surjection elements,
   now describes its value on non-homogeneous elements, which is the maximum over
   basis elements and not `None`. The values are unchanged.

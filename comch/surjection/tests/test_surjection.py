@@ -495,6 +495,15 @@ class TestSurjection(unittest.TestCase):
         with self.assertRaises(TypeError):
             Surjection.may_steenrod_map(2, 1, torsion=False)
 
+    def test_may_steenrod_map_negative_degree(self):
+        for degree in (-1, -2):
+            x = Surjection.may_steenrod_map(
+                3, degree, torsion=3, convention='McClure-Smith')
+            self.assertEqual(x, SurjectionElement(
+                torsion=3, convention='McClure-Smith'))
+            self.assertEqual(vars(x),
+                             {'torsion': 3, 'convention': 'McClure-Smith'})
+
     def test_steenrod_operation_representative(self):
         x = Surjection.steenrod_operation_representative(3, 2, 3)
         y = SurjectionElement({

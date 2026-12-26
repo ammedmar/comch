@@ -915,7 +915,8 @@ class Surjection:
         arity : :class:`int`
             The arity considered.
         degree : :class:`int`
-            The degree considered.
+            The degree considered. If it is negative the image is zero, since
+            the minimal resolution is zero in negative degrees.
         torsion : :class:`int` or ``None``, default ``None``
             The integer :math:`n` of the ring :math:`\mathbb Z/n \mathbb Z`;
             :math:`n = 0` means :math:`\mathbb Z`, and negative values are
@@ -943,6 +944,8 @@ class Surjection:
         --------
         :class:`comch.steenrod.Steenrod`
         """
+        if degree < 0:
+            return SurjectionElement(torsion=torsion, convention=convention)
 
         def i(surj, iterate=1):
             if iterate == 1:

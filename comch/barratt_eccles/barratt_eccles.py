@@ -684,7 +684,8 @@ class BarrattEccles:
         arity : :class:`int`
             The arity considered.
         degree : :class:`int`
-            The degree considered.
+            The degree considered. If it is negative the image is zero, since
+            the minimal resolution is zero in negative degrees.
         torsion : :class:`int` or ``None``, default ``None``
             The integer :math:`n` of the ring :math:`\mathbb Z/n \mathbb Z`;
             :math:`n = 0` means :math:`\mathbb Z`, and negative values are
@@ -706,6 +707,9 @@ class BarrattEccles:
         :class:`comch.steenrod.Steenrod`
 
         """
+        if degree < 0:
+            return BarrattEcclesElement(torsion=torsion)
+
         operators = {
             0: SymmetricRing.norm_element(arity, torsion=0),
             1: SymmetricRing.transposition_element(arity, torsion=0)

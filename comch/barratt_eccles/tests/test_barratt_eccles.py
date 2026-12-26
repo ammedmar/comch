@@ -562,6 +562,12 @@ class TestBarrattEccles(unittest.TestCase):
         with self.assertRaises(TypeError):
             BarrattEccles.may_steenrod_map(2, 1, torsion=False)
 
+    def test_may_steenrod_map_negative_degree(self):
+        for degree in (-1, -2):
+            x = BarrattEccles.may_steenrod_map(3, degree, torsion=3)
+            self.assertEqual(x, BarrattEcclesElement(torsion=3))
+            self.assertEqual(x.torsion, 3)
+
     def test_steenrod_operation_representative(self):
         x = BarrattEccles.steenrod_operation_representative(3, 2, 3)
         y = BarrattEcclesElement({

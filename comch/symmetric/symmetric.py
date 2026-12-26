@@ -124,7 +124,11 @@ class SymmetricGroupElement(tuple):
         RETURNS
         -------
         :class: `comch.symmetric.SymmetricGroupElement` object
-            The product of *self* and *other*.
+            The product of *self* and *other*. If *other* is an element in a
+            free module, for example a symmetric ring element, *self* is
+            regarded as a basis element of the group ring. Products with
+            integers are only defined in the group ring, and raise a
+            ``TypeError``.
 
         EXAMPLE
         -------
@@ -136,6 +140,8 @@ class SymmetricGroupElement(tuple):
         """
         # default to method in *other*
         if not isinstance(other, SymmetricGroupElement):
+            if not isinstance(other, FreeModuleElement):
+                raise TypeError(self._undefined_product(other))
             as_ring = SymmetricRingElement({self: 1}, torsion=other.torsion)
             return as_ring * other
 
@@ -143,6 +149,17 @@ class SymmetricGroupElement(tuple):
             raise TypeError('Unequal arity attribute')
 
         return SymmetricGroupElement(tuple(self[i - 1] for i in other))
+
+    def __rmul__(self, other):
+        """Raises a ``TypeError``, instead of repeating the sequence of values
+        of *self* as :class:`tuple` does."""
+        raise TypeError(self._undefined_product(other))
+
+    @staticmethod
+    def _undefined_product(other):
+        """Message for undefined products."""
+        return (f'product of SymmetricGroupElement and {type(other).__name__} '
+                'not defined; for multiples use SymmetricRingElement')
 
     def inverse(self):
         """Multiplicative inverse: *self*:math:`^{-1}`.

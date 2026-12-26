@@ -28,6 +28,15 @@ class TestSymmetricGroup(unittest.TestCase):
     def test_mul(self):
         self.assertEqual(self.x * self.y, self.x)
 
+    def test_mul_integer(self):
+        # multiples are only defined in the group ring
+        for c in (3, 0, -1, True, 1.5, (1, 2)):
+            with self.subTest(c=c):
+                with self.assertRaisesRegex(TypeError, 'not defined'):
+                    c * self.x
+                with self.assertRaisesRegex(TypeError, 'not defined'):
+                    self.x * c
+
     def test_pow(self):
         self.assertEqual(self.x ** 2, self.y)
 

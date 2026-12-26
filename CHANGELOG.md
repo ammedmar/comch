@@ -49,6 +49,9 @@ All notable changes to ComCH are documented in this file.
   reset to their default values.
 - Negative powers of `SymmetricGroupElement` are now powers of the inverse. They
   returned the element itself.
+- Products of a `SymmetricGroupElement` and an integer now raise a `TypeError`, in
+  either order. On the left the integer repeated the sequence of values, and on
+  the right it raised an `AttributeError`.
 - Products of `SymmetricRingElement` of different arities now raise a
   `TypeError`. Some returned sequences that are not permutations.
 - The action of a `SymmetricRingElement` on surjections, simplicial and cubical

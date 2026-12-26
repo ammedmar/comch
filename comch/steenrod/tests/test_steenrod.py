@@ -5,6 +5,7 @@ from comch.cubical import CubicalElement
 from comch.simplicial import SimplicialElement
 from comch.steenrod import Steenrod
 from comch.surjection import Surjection, SurjectionElement
+from comch.symmetric import SymmetricRingElement
 
 
 class TestSteenrod(unittest.TestCase):
@@ -60,10 +61,10 @@ class TestSteenrod(unittest.TestCase):
         }, torsion=2)
         self.assertEqual(x, y)
 
-        odd = Steenrod.cartan_coboundaries(0, 2, arity=3)
+        odd = Steenrod.cartan_coboundaries(0, 5, arity=3)
         expected_odd = SimplicialElement({
-            ((0, 1), (1, 2), (1, 2), (2,), (2,), (2,)): 1,
-            ((0,), (0,), (0,), (0, 1), (0, 1), (1, 2)): 2,
+            ((0, 1), (1, 2), (2, 3), (1, 3), (3, 4), (4, 5)): 2,
+            ((0, 1), (2, 3), (3, 4), (1, 2), (3, 4), (4, 5)): 1,
         }, torsion=3)
         self.assertEqual(odd, expected_odd)
 
@@ -113,6 +114,60 @@ class TestSteenrod(unittest.TestCase):
                   for face in faces(top)) % 2
         self.assertEqual(rhs, 1)
         self.assertEqual(lhs, rhs)
+
+    def test_odd_cartan_relation_on_cochains(self):
+        r"""End-to-end check of the Cartan relation for p = 3 and i = 1.
+
+        For explicit mod-3 cocycles a and b of degree 1 on the standard
+        5-simplex, checks that the coboundary of the Cartan 1-coboundary is
+        the difference between the cup-(3,1) product of three copies of ab
+        and the corresponding sum of products of those of a and b.
+
+        """
+        n, p = 5, 3
+        top = tuple(range(n + 1))
+
+        def element(data):
+            return SurjectionElement(data, torsion=p,
+                                     convention='Berger-Fresse')
+
+        def value(surjection, cochains, cell):
+            chain = surjection(SimplicialElement({(cell,): 1}, torsion=p))
+            answer = 0
+            for simplices, coefficient in chain.items():
+                for simplex, cochain in zip(simplices, cochains):
+                    coefficient *= cochain.get(tuple(simplex), 0)
+                answer += coefficient
+            return answer % p
+
+        def coboundary(vertices):
+            return {(i, j): vertices[j] - vertices[i]
+                    for i, j in combinations(range(n + 1), 2)}
+
+        a = coboundary((2, 1, 2, 0, 1, 1))
+        b = coboundary((0, 2, 1, 2, 1, 0))
+        cup = element({(1, 2): 1})
+        a_b = {cell: value(cup, (a, b), cell)
+               for cell in combinations(range(n + 1), 3)}
+
+        def cup_3(i):
+            return Surjection.may_steenrod_map(
+                3, i, torsion=p, convention='Berger-Fresse')
+
+        # the diagonal of e_1 is e_0 x e_1 + e_1 x rho e_0
+        rho = SymmetricRingElement({(2, 3, 1): 1}, torsion=p)
+        products = (cup.compose(cup_3(0), 1).compose(cup_3(1), 4)
+                    + cup.compose(cup_3(1), 1).compose(rho * cup_3(0), 4))
+        # exchanging three pairs of cochains of degree 1 gives a sign
+        split = value(products, (a, a, a, b, b, b), top)
+        interleaved = value(cup_3(1), (a_b, a_b, a_b), top)
+        self.assertEqual((split, interleaved), (1, 1))
+        zeta = Surjection.cartan_homotopy(
+            1, convention='Berger-Fresse', arity=p)
+        lhs = sum((-1) ** t * value(zeta, (a, a, a, b, b, b),
+                                    top[:t] + top[t + 1:])
+                  for t in range(n + 1)) % p
+        self.assertEqual(lhs, -(split + interleaved) % p)
 
     def test_adem_coboundaries(self):
         x = Steenrod.adem_coboundaries(2, 1, 4)

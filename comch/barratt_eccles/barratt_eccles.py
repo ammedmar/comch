@@ -835,6 +835,24 @@ class BarrattEccles:
         resolution. The result lies in
         :math:`\mathcal E(2r)_{i+1}` over :math:`\mathbb Z/r`.
 
+        Let :math:`\iota` be :meth:`may_steenrod_map` and let :math:`\mu` be
+        the identity permutation in :math:`\mathcal E(2)_0`. The relator
+        satisfies the Cartan relation
+
+        .. math::
+
+           \partial H(e_i) + H(\partial e_i) = G(e_i) - \tau F(e_i),
+
+        where :math:`F(e_i)` is the composition of :math:`\iota(e_i)` with
+        :math:`r` copies of :math:`\mu`, and :math:`G(e_i)` is that of
+        :math:`\mu` with the image under :math:`\iota \otimes \iota` of the
+        cyclic diagonal of :math:`e_i`. All symmetric actions are on the left,
+        as in the product ``permutation * element``: the generator of the
+        cyclic group acts on :math:`H` as a rotation of each of the two blocks
+        of :math:`r` elements, and :math:`\tau` is the
+        permutation :math:`(1, r+1, 2, r+2, \dots, r, 2r)`. In [CMM] they are
+        on the right, so its formulas are translated here.
+
         For ``arity=2`` the :math:`K_3` term vanishes and this agrees with the
         even-prime construction of [Med20]. For odd prime arity, its action on
         :math:`a^{\otimes r}\otimes b^{\otimes r}` gives the natural
@@ -885,11 +903,12 @@ class BarrattEccles:
             2, 0, torsion=torsion)
         source = BarrattEccles.may_steenrod_map(
             arity, i, torsion=torsion)
+        # the shuffle (1, r+1, 2, r+2, ..., r, 2r), whose left action takes the
+        # product of r cochains and r cochains to that of r pairs
         tau = SymmetricGroupElement(
-            tuple(range(1, 2 * arity, 2))
-            + tuple(range(2, 2 * arity + 1, 2))
-        )
+            value for j in range(1, arity + 1) for value in (j, arity + j))
         tau_action = SymmetricRingElement({tau: 1}, torsion=torsion)
+
         def compose_products(element):
             answer = element
             for position in range(1, 2 * arity, 2):
@@ -908,11 +927,8 @@ class BarrattEccles:
             for permutation in simplex:
                 product_value = compose_products(BarrattEcclesElement(
                     {(permutation,): 1}, torsion=torsion))
-                if arity == 2:
-                    first_value = next(iter(tau_action * product_value))[0]
-                else:
-                    first_value = next(iter(product_value))[0] * tau
-                first_values.append(first_value)
+                first_values.append(
+                    next(iter(tau_action * product_value))[0])
             first_values = tuple(first_values)
             second_values = tuple(
                 split_blocks(permutation, permutation)

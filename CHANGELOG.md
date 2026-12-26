@@ -2,6 +2,16 @@
 
 All notable changes to ComCH are documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- `BarrattEccles.cartan_homotopy` with arity greater than 2, and with it
+  `Surjection.cartan_homotopy` and `Steenrod.cartan_coboundaries`, now returns
+  the element satisfying the Cartan relation for the left action of the
+  symmetric group. The shuffle of the factors acted on the wrong side, so the
+  resulting cochains did not satisfy the relation. Arity 2 is not affected.
+
 ## 0.3.0
 
 ### Added

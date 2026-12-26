@@ -391,22 +391,28 @@ class TestBarrattEccles(unittest.TestCase):
         self.assertEqual(odd.arity, 6)
         self.assertEqual(odd.degree, 3)
         self.assertEqual(len(odd), 16)
-        self.assertEqual(len(odd.table_reduction()), 30)
+        self.assertEqual(len(odd.table_reduction()), 25)
 
-    def test_odd_cartan_relator_identity(self):
-        arity = 3
-        rotation = SymmetricGroupElement((2, 3, 1))
-        block_rotation = SymmetricGroupElement((2, 3, 1, 5, 6, 4))
-        tau = SymmetricGroupElement((1, 3, 5, 2, 4, 6))
+    def test_cartan_relator_identity(self):
+        # tau acts on the product of cochains so that, for example,
+        # (a, a, a, b, b, b) is evaluated as a b a b a b
+        cases = [
+            (3, (2, 3, 1), (2, 3, 1, 5, 6, 4), (1, 4, 2, 5, 3, 6)),
+            (4, (2, 3, 4, 1), (2, 3, 4, 1, 6, 7, 8, 5),
+             (1, 5, 2, 6, 3, 7, 4, 8)),
+        ]
+        for arity, *data in cases:
+            self.check_cartan_relator_identity(
+                arity, *map(SymmetricGroupElement, data))
+
+    def check_cartan_relator_identity(
+            self, arity, rotation, block_rotation, tau):
         product = BarrattEccles.may_steenrod_map(
             2, 0, torsion=arity)
 
-        def right_action(element, permutation, exponent=1):
-            return element.create({
-                tuple(value * (permutation ** exponent)
-                      for value in simplex): coefficient
-                for simplex, coefficient in element.items()
-            })
+        def action(element, permutation, exponent=1):
+            return SymmetricRingElement(
+                {permutation ** exponent: 1}, torsion=arity) * element
 
         def interleaved_product(element):
             answer = element
@@ -417,15 +423,7 @@ class TestBarrattEccles(unittest.TestCase):
         def reordered_product(degree):
             source = BarrattEccles.may_steenrod_map(
                 arity, degree, torsion=arity)
-            answer = BarrattEcclesElement(torsion=arity)
-            for simplex, coefficient in source.items():
-                image = []
-                for permutation in simplex:
-                    vertex = interleaved_product(BarrattEcclesElement({
-                        (permutation,): 1}, torsion=arity))
-                    image.append(next(iter(vertex))[0] * tau)
-                answer += answer.create({tuple(image): coefficient})
-            return answer
+            return action(interleaved_product(source), tau)
 
         def cyclic_diagonal_product(degree):
             half_degree = degree // 2
@@ -452,11 +450,11 @@ class TestBarrattEccles(unittest.TestCase):
 
             answer = BarrattEcclesElement(torsion=arity)
             for left_degree, right_degree, left_power, right_power in terms:
-                left = right_action(
+                left = action(
                     BarrattEccles.may_steenrod_map(
                         arity, left_degree, torsion=arity),
                     rotation, left_power)
-                right = right_action(
+                right = action(
                     BarrattEccles.may_steenrod_map(
                         arity, right_degree, torsion=arity),
                     rotation, right_power)
@@ -473,17 +471,18 @@ class TestBarrattEccles(unittest.TestCase):
                     degree - 1, arity=arity)
                 if degree % 2:
                     left_hand_side += (
-                        right_action(previous, block_rotation) - previous)
+                        action(previous, block_rotation) - previous)
                 else:
                     for exponent in range(arity):
-                        left_hand_side += right_action(
+                        left_hand_side += action(
                             previous, block_rotation, exponent)
 
             right_hand_side = (
                 cyclic_diagonal_product(degree)
                 - reordered_product(degree)
             )
-            self.assertEqual(left_hand_side, right_hand_side)
+            with self.subTest(arity=arity, degree=degree):
+                self.assertEqual(left_hand_side, right_hand_side)
 
     def test_cartan_homotopy_boundary(self):
         x_0 = BarrattEcclesElement({((1, 2),): 1}, torsion=2)

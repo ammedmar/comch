@@ -1,5 +1,6 @@
 import unittest
 from comch.cubical import Cube, CubicalElement, Cubical
+from comch.simplicial import SimplicialElement
 from comch.symmetric import SymmetricRing
 
 
@@ -88,13 +89,16 @@ class TestBarrattEcclesElement(unittest.TestCase):
         self.assertEqual(x.zero()._latex_(), '0')
 
     def test_cartan_serre_map(self):
-        d = 6
-        chain_map = True
-        for c in Cubical.basis(d):
-            d_cs_c = c.cartan_serre_map().boundary()
-            cs_d_c = c.boundary().cartan_serre_map()
-            chain_map &= (d_cs_c == cs_d_c)  # in place 'and'
-        print(chain_map)
+        # the Cartan-Serre map is a chain map
+        for n in range(7):
+            for c in Cubical.basis(n):
+                with self.subTest(c=c):
+                    self.assertEqual(c.cartan_serre_map().boundary(),
+                                     c.boundary().cartan_serre_map())
+
+        # it sends the top cube to the top simplex
+        self.assertEqual(Cubical.standard_element(3).cartan_serre_map(),
+                         SimplicialElement({((0, 1, 2, 3),): 1}))
 
 
 if __name__ == '__main__':

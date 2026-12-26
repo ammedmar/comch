@@ -4,6 +4,7 @@ from math import comb
 
 from comch.barratt_eccles import BarrattEccles, BarrattEcclesElement
 from comch.cubical import Cubical
+from comch.free_module import FreeModuleElement
 from comch.simplicial import Simplicial, SimplicialElement
 from comch.symmetric import (
     SymmetricGroupElement, SymmetricRing, SymmetricRingElement)
@@ -227,7 +228,54 @@ class TestBarrattEcclesElement(unittest.TestCase):
         self.assertEqual(tr_ab, tra_trb)
 
     def test_alexander_whitney(self):
-        pass
+        # the diagonal is a coassociative and counital chain map
+        def boundary(element):
+            answer = element.zero()
+            for (a, b), v in element.items():
+                left = BarrattEcclesElement({a: 1}, torsion=element.torsion)
+                right = BarrattEcclesElement({b: 1}, torsion=element.torsion)
+                sign = (-1) ** left.degree
+                answer += answer.create(
+                    {(k, b): v * c for k, c in left.boundary().items()})
+                answer += answer.create(
+                    {(a, k): v * sign * c
+                     for k, c in right.boundary().items()})
+            return answer
+
+        x = BarrattEcclesElement({((1, 2), (2, 1)): 2, ((2, 1), (1, 2)): -1})
+        self.assertEqual(x.diagonal(), FreeModuleElement({
+            (((1, 2),), ((1, 2), (2, 1))): 2,
+            (((1, 2), (2, 1)), ((2, 1),)): 2,
+            (((2, 1),), ((2, 1), (1, 2))): -1,
+            (((2, 1), (1, 2)), ((1, 2),)): -1,
+        }))
+
+        permutations_3 = tuple(permutations((1, 2, 3)))
+        for degree in range(4):
+            repeat = [permutations_3] * min(degree + 1, 3) + [
+                permutations_3[:2]] * (degree - 2)
+            for key in product(*repeat):
+                x = BarrattEcclesElement({key: 1}, torsion=5)
+                if not x:
+                    continue
+                with self.subTest(x=key):
+                    diagonal = x.diagonal()
+                    self.assertEqual(boundary(diagonal),
+                                     x.boundary().diagonal())
+
+                    left, right = FreeModuleElement(torsion=5), x.zero()
+                    iterated = FreeModuleElement(torsion=5)
+                    for (a, b), v in diagonal.items():
+                        for (c, d), w in BarrattEcclesElement(
+                                {a: v}, torsion=5).diagonal().items():
+                            iterated += iterated.create({(c, d, b): w})
+                        if len(a) == 1:
+                            right += right.create({b: v})
+                        if len(b) == 1:
+                            left += left.create({a: v})
+                    self.assertEqual(x.diagonal(2), iterated)
+                    self.assertEqual(right, x)
+                    self.assertEqual(dict(left), dict(x))
 
     def test_table_reduction_filtration(self):
         # TR preserves the little-cubes filtration ([BF] Section 1.6): an

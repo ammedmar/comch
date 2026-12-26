@@ -199,12 +199,11 @@ class TestModule(unittest.TestCase):
                 'pow': lambda x: x ** 2,
                 'compose': lambda x: x.compose(x, 1)}
         boundary = {'boundary': lambda x: x.boundary()}
-        action = {'action': lambda x: rho * x if x else x.zero()}
+        action = {'action': lambda x: rho * x}
         orbit = {'orbit': lambda x: x.orbit()}
-        operad = {'compose': lambda x: x.compose(x, 1) if x else x.zero(),
+        operad = {'compose': lambda x: x.compose(x, 1),
                   'suspension': lambda x: x.suspension()}
-        diagonal = {'diagonal': lambda x: x.iterated_diagonal()
-                    if x else x.zero()}
+        diagonal = {'diagonal': lambda x: x.iterated_diagonal()}
         join = {'join': lambda x: x.join()}
 
         cases = [

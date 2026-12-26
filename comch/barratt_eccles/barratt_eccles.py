@@ -343,7 +343,8 @@ class BarrattEcclesElement(FreeModuleElement):
         RETURNS
         _______
         :class:`comch.barratt_eccles.BarrattEcclesElement`
-            The operadic composition of *self* and *other*.
+            The operadic composition of *self* and *other*. It is zero if
+            either of them is zero.
 
         EXAMPLE
         -------
@@ -354,11 +355,7 @@ class BarrattEcclesElement(FreeModuleElement):
         """
 
         def check_input(self, other, position):
-            """Homogeneous, equal torsion, and position less than arity."""
-            if self.torsion != other.torsion:
-                raise TypeError('only defined for equal attribute torsion')
-            if not self or not other:
-                return self.zero()
+            """Homogeneous and position not greater than arity."""
             if None in [self.arity, other.arity, self.degree, other.degree]:
                 raise TypeError('Defined for homogeneous elements only')
             if self.arity < position:
@@ -388,6 +385,10 @@ class BarrattEcclesElement(FreeModuleElement):
                     sign_exp += len([v for v in vectors[idx + 1:] if v == (1, 0)])
             return (-1) ** (sign_exp)
 
+        if self.torsion != other.torsion:
+            raise TypeError('only defined for equal attribute torsion')
+        if not self or not other:
+            return self.zero()
         check_input(self, other, position)
         answer = self.zero()
         p, q = self.degree, other.degree

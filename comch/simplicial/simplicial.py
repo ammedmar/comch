@@ -466,6 +466,8 @@ class SimplicialElement(FreeModuleElement):
 
         """
 
+        if not self:
+            return self.zero()
         if self.degree is None:
             raise TypeError('only for homogeneous elements')
         if self.arity < coord:

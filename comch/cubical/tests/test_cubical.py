@@ -28,6 +28,16 @@ class TestBarrattEcclesElement(unittest.TestCase):
         d_delta_x = self.x.iterated_diagonal(3, 2).boundary()
         self.assertEqual(delta_d_x, d_delta_x)
 
+    def test_iterated_diagonal_zero(self):
+        # the diagonal is linear, although zero has no degree
+        for torsion in (0, 3):
+            zero = CubicalElement(torsion=torsion)
+            for times, coord in ((1, 1), (3, 2)):
+                y = zero.iterated_diagonal(times, coord)
+                self.assertEqual(y, zero)
+                self.assertEqual(vars(y), vars(zero))
+                self.assertIsNot(y, zero)
+
     def test_join(self):
         x, y = (2, 0), (0, 1)
         a = CubicalElement({(x,): 1})

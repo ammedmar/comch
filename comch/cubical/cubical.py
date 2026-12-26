@@ -430,6 +430,8 @@ class CubicalElement(FreeModuleElement):
             else:
                 return 1
 
+        if not self:
+            return self.zero()
         if self.degree is None:
             raise TypeError('only for homogeneous elements')
         if self.arity < coord:

@@ -98,6 +98,32 @@ class TestBarrattEcclesElement(unittest.TestCase):
         x_dy = x.compose(y.boundary(), i)
         self.assertEqual(d_xy, dx_y + (-1)**(x.degree) * x_dy)
 
+    def test_compose_zero(self):
+        # the composition is bilinear, although zero has no arity
+        mixed = {((1, 2),): 1, ((1, 2, 3), (2, 1, 3)): 1}
+        for torsion in (0, 3):
+            x = BarrattEcclesElement({((1, 2), (2, 1)): 1}, torsion=torsion)
+            zero = x.zero()
+            for a, b in ((x, zero), (zero, x), (zero, zero),
+                         (x.create(mixed), zero), (zero, x.create(mixed))):
+                with self.subTest(a=a, b=b, torsion=torsion):
+                    y = a.compose(b, 1)
+                    self.assertEqual(y, zero)
+                    self.assertEqual(vars(y), vars(zero))
+                    self.assertIsNot(y, a)
+            # the boundary of a permutation is zero
+            y = BarrattEcclesElement({((1, 2),): 1}, torsion=torsion)
+            self.assertEqual(x.compose(y, 1).boundary(),
+                             x.boundary().compose(y, 1)
+                             - x.compose(y.boundary(), 1))
+
+            # the torsions must agree, also for zero
+            for a, b in ((x, zero), (zero, x), (zero, zero)):
+                with self.assertRaisesRegex(TypeError, 'torsion'):
+                    a.compose(b.create(b).set_torsion(7), 1)
+        with self.assertRaisesRegex(TypeError, 'homogeneous'):
+            x.create(mixed).compose(x, 1)
+
     def test_suspension(self):
         def suspension(k):
             return BarrattEcclesElement({k: 1}).suspension()

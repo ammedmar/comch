@@ -58,6 +58,9 @@ All notable changes to ComCH are documented in this file.
   for all classes of elements. It raised a `TypeError`.
 - Products of a `SymmetricRingElement` and a `SymmetricGroupElement`, in either
   order, are now defined. They raised a `TypeError`.
+- The composition of Barratt-Eccles elements is now zero if either is zero, and
+  the iterated diagonals of zero are zero for simplicial and cubical chains.
+  These raised a `TypeError`.
 - Changing `default_torsion` no longer affects computations with elements over
   another ring, nor `may_steenrod_map` and Steenrod representatives with a
   given torsion. Coefficients were first reduced modulo the default torsion.

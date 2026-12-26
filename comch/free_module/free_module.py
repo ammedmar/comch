@@ -328,7 +328,7 @@ class FreeModuleElement(Counter):
         FreeModuleElement({'a': 1, 'b': 1})
 
         """
-        answer = type(self)(other)
+        answer = type(self)(other, torsion=self.torsion)
         answer.__dict__.update(self.__dict__)
         answer.preferred_rep()
         return answer

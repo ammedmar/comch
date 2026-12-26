@@ -697,23 +697,24 @@ class BarrattEccles:
 
         """
         operators = {
-            0: SymmetricRing.norm_element(arity),
-            1: SymmetricRing.transposition_element(arity)
+            0: SymmetricRing.norm_element(arity, torsion=0),
+            1: SymmetricRing.transposition_element(arity, torsion=0)
         }
 
         def psi(arity, degree):
             if degree == 0:
                 return BarrattEcclesElement(
-                    {(tuple(range(1, arity + 1)),): 1})
+                    {(tuple(range(1, arity + 1)),): 1}, torsion=0)
             previous = psi(arity, degree - 1)
             acted_on = operators[degree % 2] * previous
             identity = tuple(range(1, arity + 1))
             new_data = {(identity,) + k: v for k, v in acted_on.items()}
-            return BarrattEcclesElement(new_data)
+            return BarrattEcclesElement(new_data, torsion=0)
 
         integral_answer = psi(arity, degree)
-        if torsion is not None:
-            integral_answer.set_torsion(torsion)
+        if torsion is None:
+            torsion = BarrattEcclesElement.default_torsion
+        integral_answer.set_torsion(torsion)
         return integral_answer
 
     @staticmethod

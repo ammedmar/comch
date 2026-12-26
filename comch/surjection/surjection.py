@@ -925,14 +925,14 @@ class Surjection:
             return answer
 
         operators = {
-            0: SymmetricRing.norm_element(arity),
-            1: SymmetricRing.transposition_element(arity)
+            0: SymmetricRing.norm_element(arity, torsion=0),
+            1: SymmetricRing.transposition_element(arity, torsion=0)
         }
 
         def psi(arity, degree, convention=convention):
             if degree == 0:
                 return SurjectionElement({tuple(range(1, arity + 1)): 1},
-                                         convention=convention)
+                                         torsion=0, convention=convention)
             previous = psi(arity, degree - 1, convention=convention)
             acted_on = operators[degree % 2] * previous
             return h(acted_on)
@@ -940,8 +940,9 @@ class Surjection:
         if convention is None:
             convention = SurjectionElement.default_convention
         integral_answer = psi(arity, degree, convention=convention)
-        if torsion is not None:
-            integral_answer.set_torsion(torsion)
+        if torsion is None:
+            torsion = SurjectionElement.default_torsion
+        integral_answer.set_torsion(torsion)
         return integral_answer
 
     @staticmethod
@@ -1331,7 +1332,7 @@ class Surjection:
         a, d, c = arity, degree, complexity
         basis = []
         for s in product(range(1, a + 1), repeat=a + d):
-            surj = SurjectionElement({s: 1})
+            surj = SurjectionElement({s: 1}, torsion=0)
             if surj and surj.complexity <= c and surj.arity == a:
                 basis.append(s)
         return basis

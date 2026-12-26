@@ -1,11 +1,14 @@
 import copy
 import pickle
 import unittest
-from comch.barratt_eccles import BarrattEcclesElement
+from unittest import mock
+
+from comch.barratt_eccles import BarrattEccles, BarrattEcclesElement
 from comch.cubical import CubicalElement
 from comch.free_module import FreeModuleElement
 from comch.simplicial import SimplicialElement
-from comch.surjection import SurjectionElement
+from comch.steenrod import Steenrod
+from comch.surjection import Surjection, SurjectionElement
 from comch.symmetric import SymmetricRingElement
 
 
@@ -74,6 +77,66 @@ class TestModule(unittest.TestCase):
                     FreeModuleElement({'a': 1}, torsion=torsion)
                 with self.assertRaises(TypeError):
                     FreeModuleElement({'a': 1}).set_torsion(torsion)
+
+    def test_default_torsion(self):
+        # the default torsion only affects elements created without a torsion
+        ring = SymmetricRingElement({(2, 1): 6}, torsion=0)
+        elements = [
+            FreeModuleElement({'a': 6}, torsion=0),
+            ring,
+            BarrattEcclesElement({((1, 2), (2, 1)): 6}, torsion=0),
+            SurjectionElement({(1, 2, 1): 6}, torsion=0),
+            SimplicialElement({((0, 1), (1, 2)): 6}, torsion=0),
+            CubicalElement({((2, 0), (1, 2)): 6}, torsion=0),
+        ]
+        operations = {
+            'copy': lambda x: x.copy(),
+            'pickle': lambda x: pickle.loads(pickle.dumps(x)),
+            'one': lambda x: 1 * x,
+            'neg': lambda x: -x,
+            'add': lambda x: x + x,
+            'sub': lambda x: x - 2 * x,
+            'boundary': lambda x: x.boundary()
+            if hasattr(x, 'boundary') else x,
+            'action': lambda x: ring * x
+            if hasattr(x, 'arity') else x,
+        }
+        representatives = {
+            'may_steenrod_map (Barratt-Eccles)':
+            lambda torsion: BarrattEccles.may_steenrod_map(
+                3, 3, torsion=torsion),
+            'may_steenrod_map (surjection)':
+            lambda torsion: Surjection.may_steenrod_map(
+                3, 3, torsion=torsion, convention='McClure-Smith'),
+            'chain_operations': lambda torsion: Steenrod.chain_operations(
+                3, 0, -3, bockstein=True),
+        }
+
+        def values():
+            answer = {}
+            for x in elements:
+                for name, operation in operations.items():
+                    y = operation(x)
+                    answer[type(x).__name__, name] = dict(y), y.torsion
+            for name, representative in representatives.items():
+                for torsion in (0, 3, 4):
+                    y = representative(torsion)
+                    answer[name, torsion] = dict(y), y.torsion
+            return answer
+
+        expected = values()
+        for default in (2, 3, 1):
+            with mock.patch.object(
+                    FreeModuleElement, 'default_torsion', default):
+                for key, value in values().items():
+                    with self.subTest(default=default, key=key):
+                        self.assertEqual(value, expected[key])
+                # without a torsion the default is used
+                for element in (BarrattEccles.may_steenrod_map(2, 1),
+                                Surjection.may_steenrod_map(2, 1)):
+                    self.assertEqual(element.torsion, default)
+                self.assertEqual(Surjection.basis(2, 1),
+                                 [(1, 2, 1), (2, 1, 2)])
 
     def test_torsion_one_subclasses(self):
         for torsion in (-1, 1):

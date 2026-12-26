@@ -65,6 +65,16 @@ class TestBarrattEcclesElement(unittest.TestCase):
         self.assertEqual(list(Cubical.basis(0)),
                          [CubicalElement({((),): 1})])
 
+    def test_latex(self):
+        x = CubicalElement({((2, 0), (1, 2)): 10, ((0, 1), (2, 2)): -21,
+                            ((1, 1), (0, 0)): 1})
+        self.assertEqual(
+            x._latex_(),
+            r'10[01][0] \otimes [1][01] - 21[0][1] \otimes [01][01] '
+            r'+ [1][1] \otimes [0][0]')
+        self.assertEqual(CubicalElement({((2,),): -1})._latex_(), '- [01]')
+        self.assertEqual(x.zero()._latex_(), '0')
+
     def test_cartan_serre_map(self):
         d = 6
         chain_map = True

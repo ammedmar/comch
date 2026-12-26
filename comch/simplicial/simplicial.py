@@ -280,14 +280,11 @@ class SimplicialElement(FreeModuleElement):
         [0] \otimes [0,1,2]
 
         """
-        string = str(self)
-        string = string.replace(',),(', r'] \otimes [')
-        string = string.replace('),(', r'] \otimes [')
-        string = string.replace('((', '[')
-        string = string.replace(',))', ']').replace('),)', ']')
-        string = string.replace('))', ']')
+        def name(multispx):
+            return r' \otimes '.join(
+                '[' + ','.join(str(v) for v in spx) + ']' for spx in multispx)
 
-        return string
+        return self._linear_combination(name)
 
     @property
     def arity(self):

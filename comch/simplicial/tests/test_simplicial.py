@@ -38,6 +38,14 @@ class TestBarrattEcclesElement(unittest.TestCase):
                 self.assertEqual(vars(y), vars(zero))
                 self.assertIsNot(y, zero)
 
+    def test_latex(self):
+        x = SimplicialElement({((0,),): 1, ((1,), (0, 12)): -10,
+                               ((0, 1), (2,)): 2})
+        self.assertEqual(
+            x._latex_(),
+            r'[0] - 10[1] \otimes [0,12] + 2[0,1] \otimes [2]')
+        self.assertEqual(x.zero()._latex_(), '0')
+
 
 class TestSimplex(unittest.TestCase):
     def test_simplicial_operators(self):

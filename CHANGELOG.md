@@ -49,6 +49,9 @@ All notable changes to ComCH are documented in this file.
 - Copies of elements, made with the method `copy` or the modules `copy` and
   `pickle`, now preserve `torsion`, `convention` and other attributes. They were
   reset to their default values.
+- The LaTeX representation of cubical chains no longer alters coefficients with
+  digits 0 or 1, nor zero, and that of simplicial chains no longer prints
+  `[0,]` for a vertex.
 - Negative powers of `SymmetricGroupElement` are now powers of the inverse. They
   returned the element itself.
 - Products of a `SymmetricGroupElement` and an integer now raise a `TypeError`, in

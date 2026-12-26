@@ -218,16 +218,13 @@ class CubicalElement(FreeModuleElement):
         [01] \otimes [1] + [0] \otimes [01]
 
         """
-        string = str(self)
-        string = string.replace('1', '[1]').replace('0', '[0]')
-        string = string.replace('2,', '[01],').replace(',2', ',[01]')
-        string = string.replace(',),(', r' \otimes ')
-        string = string.replace('),(', r' \otimes ')
-        string = string.replace(')', '').replace('((', '')
-        string = string.replace(')', '').replace('))', '')
-        string = string.replace(',', '')
+        intervals = {0: '[0]', 1: '[1]', 2: '[01]'}
 
-        return string
+        def name(multicube):
+            return r' \otimes '.join(
+                ''.join(intervals[i] for i in cube) for cube in multicube)
+
+        return self._linear_combination(name)
 
     @property
     def arity(self):

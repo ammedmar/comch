@@ -86,19 +86,24 @@ class FreeModuleElement(Counter):
 
     def __str__(self):
         """Coefficient first representation."""
+        return self._linear_combination(str)
+
+    def _linear_combination(self, name):
+        """Coefficient first representation, with the function *name* giving
+        that of the basis elements."""
         if not self:
             return '0'
         else:
             answer = ''
             for key, value in self.items():
                 if value < -1:
-                    answer += f'- {abs(value)}{key} '
+                    answer += f'- {abs(value)}{name(key)} '
                 elif value == -1:
-                    answer += f'- {key} '
+                    answer += f'- {name(key)} '
                 elif value == 1:
-                    answer += f'+ {key} '
+                    answer += f'+ {name(key)} '
                 elif value > 1:
-                    answer += f'+ {value}{key} '
+                    answer += f'+ {value}{name(key)} '
             if answer[0] == '+':
                 answer = answer[2:]
 

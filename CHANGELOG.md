@@ -41,6 +41,8 @@ All notable changes to ComCH are documented in this file.
 - The documentation of `complexity`, for Barratt-Eccles and surjection elements,
   now describes its value on non-homogeneous elements, which is the maximum over
   basis elements and not `None`. The values are unchanged.
+- Unary plus now returns a copy of the element. Terms with negative coefficients
+  were dropped, and the result was not an element of the same class.
 
 ## 0.2.0
 

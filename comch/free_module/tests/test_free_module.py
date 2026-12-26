@@ -41,6 +41,23 @@ class TestModule(unittest.TestCase):
     def test_neg(self):
         self.assertEqual(- self.x, FreeModuleElement({'a': -3, 'b': -1}))
 
+    def test_pos(self):
+        # unary plus is the identity, also on negative coefficients
+        for torsion in (0, 5):
+            for x in (
+                    FreeModuleElement({'a': 3, 'b': -1}, torsion=torsion),
+                    FreeModuleElement(torsion=torsion),
+                    SurjectionElement({(1, 2, 1): -1, (2, 1, 2): 1},
+                                      torsion=torsion,
+                                      convention='McClure-Smith')):
+                with self.subTest(x=x, torsion=torsion):
+                    y = +x
+                    self.assertIs(type(y), type(x))
+                    self.assertEqual(dict(y), dict(x))
+                    self.assertEqual(vars(y), vars(x))
+                    self.assertIsNot(y, x)
+                    self.assertEqual(y, -(-x))
+
     def test_iadd(self):
         self.x += self.y
         self.assertEqual(self.x, FreeModuleElement({'a': 5}))

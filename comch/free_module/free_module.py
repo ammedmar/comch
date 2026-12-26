@@ -221,6 +221,22 @@ class FreeModuleElement(Counter):
         """
         return self.__rmul__(-1)
 
+    def __pos__(self):
+        """Unary plus: + *self*.
+
+        RETURNS
+        -------
+        :class:`comch.free_module.FreeModuleElement` object
+            A copy of *self*.
+
+        EXAMPLE
+        -------
+        >>> + FreeModuleElement({'a': 1, 'b': -2})
+        FreeModuleElement({'a': 1, 'b': -2})
+
+        """
+        return self.copy()
+
     def __iadd__(self, other):
         """In place addition: *self* = *self* + *other*.
 

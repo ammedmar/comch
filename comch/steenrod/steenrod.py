@@ -239,8 +239,7 @@ class Steenrod:
         """
 
         if convention is None:
-            convention = (
-                'McClure-Smith' if arity == 2 else 'Berger-Fresse')
+            convention = 'McClure-Smith'
 
         if shape == 'simplex':
             surj = Surjection.cartan_homotopy(

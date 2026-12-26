@@ -4,6 +4,14 @@ All notable changes to ComCH are documented in this file.
 
 ## Unreleased
 
+### Added
+
+- Composition and suspension of surjections in the McClure-Smith convention. The
+  composition has the signs of [McS, Definition 2.25].
+- Cartan homotopies of surjections of arity greater than 2 in the McClure-Smith
+  convention, now also the default in `Steenrod.cartan_coboundaries`, with the
+  same values as the Berger-Fresse convention.
+
 ### Fixed
 
 - `BarrattEccles.cartan_homotopy` with arity greater than 2, and with it

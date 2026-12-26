@@ -458,9 +458,8 @@ class SurjectionElement(FreeModuleElement):
         :math:`(\partial u)(x) = \partial (u(x)) - (-1)^{|u|} u(\partial x)`,
         and it is equivariant. On simplicial chains it is also compatible, up
         to the Koszul sign, with the operadic composition of surjections as
-        implemented in :meth:`compose`, that is, for the Berger-Fresse
-        convention or modulo 2. On cubical chains it is not compatible, even
-        modulo 2: for example, the action of
+        implemented in :meth:`compose`. On cubical chains it is not
+        compatible, even modulo 2: for example, the action of
         :math:`(1,2,1) \circ_1 (1,2)` on the square is not that of
         :math:`(1,2,1)` followed by that of :math:`(1,2)` on the first factor.
 
@@ -689,6 +688,17 @@ class SurjectionElement(FreeModuleElement):
         and 2) shift up by :math:`s-1` the values of :math:`x` greater than
         :math:`i`.
 
+        A caesura is an entry whose value occurs again later. The caesuras of
+        a summand correspond to those of :math:`x` together with those of
+        :math:`y`, and its sign is that of the permutation ordering them as
+        the caesuras of :math:`x` followed by those of :math:`y`. In the
+        Berger-Fresse convention the caesuras of a surjection are ordered by
+        position, see 1.2.5 in [BF], and in the McClure-Smith convention first
+        by value and then by position, which gives the signs of Definition
+        2.25 in [McS]. In particular, multiplying each basis surjection by
+        the sign relating the two orders of its caesuras defines an
+        isomorphism between the operads of both conventions.
+
         PARAMETERS
         ----------
         other : :class:`comch.surjection.SurjectionElement`
@@ -708,6 +718,10 @@ class SurjectionElement(FreeModuleElement):
         >>> y = SurjectionElement({(1,2,1): 1}, convention='Berger-Fresse')
         >>> print(x.compose(y, 1))
         (1,3,1,2,1,4) - (1,2,3,2,1,4) - (1,2,1,3,1,4)
+        >>> x = SurjectionElement({(1,2,1): 1}, convention='McClure-Smith')
+        >>> y = SurjectionElement({(2,1,2): 1}, convention='McClure-Smith')
+        >>> print(x.compose(y, 1))
+        (2,3,2,1,2) + (2,1,3,1,2) - (2,1,2,3,2)
 
         """
 
@@ -741,8 +755,25 @@ class SurjectionElement(FreeModuleElement):
                     sign_exp += sum(w1[idx + 1:]) % 2
             return (-1) ** sign_exp
 
-        def ms_sign(positions, k1, p, k2):
-            raise NotImplementedError
+        def ms_sign(k1, p, k2):
+            """Sign associated to the McClure-Smith composition.
+
+            It is the parity of the number of pairs of caesuras ordered
+            differently by value and position in the composition and by
+            having those of *k1*, so ordered, before those of *k2*.
+
+            """
+            cuts = [(k2[idx], idx) for idx in p[1:-1]]
+            caesuras = [(i, idx) for idx, i in enumerate(k2)
+                        if i in k2[idx + 1:]]
+            # caesuras of k1 with a value greater than the position
+            greater = [i for i in k1 if i > position]
+            sign_exp = len(caesuras) * (len(greater) - len(set(greater)))
+            # caesuras of k1 with value the position, one for each cut
+            sign_exp += sum(i > j for (i, _), (j, _) in combinations(cuts, 2))
+            sign_exp += sum(caesura < cut for caesura, cut
+                            in product(caesuras, cuts))
+            return (-1) ** (sign_exp % 2)
 
         self._check_attributes(other)
         answer = self.zero()
@@ -768,7 +799,7 @@ class SurjectionElement(FreeModuleElement):
                 elif self.convention == 'Berger-Fresse':
                     sign = bf_sign(positions, k1, p, k2)
                 elif self.convention == 'McClure-Smith':
-                    sign = ms_sign(positions, k1, p, k2)  # not implemented
+                    sign = ms_sign(k1, p, k2)
                 answer += answer.create({tuple(new_k): v1 * v2 * sign})
         return answer
 
@@ -778,16 +809,25 @@ class SurjectionElement(FreeModuleElement):
         Given a basis element :math:`u` in arity :math:`r` and degree :math:`d`
         the suspension is in degree :math:`d-r+1` and is :math:`0` if
         :math:`(u(1),\dots,u(r))` is not a permutation and
-        :math:`sgn(u(1),\dots,u(r)) (u(r),\dots,u(r+d))` otherwise. In
-        particular, it is :math:`0` if :math:`(u(r),\dots,u(r+d))` does not
-        contain all of :math:`1,\dots,r`, since non-surjective sequences
-        represent :math:`0`. See 3.2.10 in [BF].
+        :math:`\pm (u(r),\dots,u(r+d))` otherwise. In particular, it is
+        :math:`0` if :math:`(u(r),\dots,u(r+d))` does not contain all of
+        :math:`1,\dots,r`, since non-surjective sequences represent :math:`0`.
 
-        This method and the signs below are for the Berger-Fresse convention.
-        It is not implemented for the McClure-Smith convention.
+        In the Berger-Fresse convention the sign is
+        :math:`sgn(u(1),\dots,u(r))`, see 3.2.10 in [BF]. In the
+        McClure-Smith convention it is the one making the suspension
+        compatible with the isomorphism between both conventions described in
+        :meth:`compose`. Explicitly, its exponent is
 
-        Denoting this map by :math:`S`, for :math:`x` of arity :math:`r`,
-        :math:`y` of arity :math:`s` and :math:`\pi \in \mathrm S_r` we have
+        .. math::
+            r-u(r) + \sum_{l=1}^{r} (n_l-1)(r-l) + \sum_{l<u(r)} (n_l-1),
+
+        where :math:`n_l` is the number of times that :math:`l` occurs in
+        :math:`(u(r),\dots,u(r+d))`.
+
+        Denoting this map by :math:`S`, in both conventions, for :math:`x` of
+        arity :math:`r`, :math:`y` of arity :math:`s` and
+        :math:`\pi \in \mathrm S_r` we have
 
         .. math::
             \begin{aligned}
@@ -815,30 +855,36 @@ class SurjectionElement(FreeModuleElement):
         >>> x = SurjectionElement({(1,3,2,1,2,3):1}, convention='Berger-Fresse')
         >>> print(x.suspension())
         - (2,1,2,3)
+        >>> x.convention = 'McClure-Smith'
+        >>> print(x.suspension())
+        (2,1,2,3)
 
         """
+        def ms_sign(tail):
+            """Sign of the suspension in the McClure-Smith convention."""
+            first = tail[0]
+            sign_exp = self.arity - first
+            for i in range(1, self.arity + 1):
+                sign_exp += ((tail.count(i) - 1)
+                             * (self.arity - i + (i < first)))
+            return (-1) ** (sign_exp % 2)
+
         if not self:
             return self.zero()
         if self.arity is None or self.degree is None:
             raise TypeError('defined for homogeneous elements only')
-        if self.convention != 'Berger-Fresse':
-            raise NotImplementedError
         answer = self.zero()
         for k, v in self.items():
-            tail = k[self.arity - 1:]
+            head, tail = k[:self.arity], k[self.arity - 1:]
             # checked here since the arity of a sequence is inferred from
             # its maximum, which is smaller if the tail misses the value r
-            if len(set(tail)) < self.arity:
+            if len(set(head)) < self.arity or len(set(tail)) < self.arity:
                 continue
-            nonzero = False
-            try:
-                p = SymmetricGroupElement(k[:self.arity])
-                sign = p.sign
-                nonzero = True
-            except TypeError:
-                pass
-            if nonzero:
-                answer += self.create({tail: v * sign})
+            if self.convention == 'Berger-Fresse':
+                sign = SymmetricGroupElement(head).sign
+            else:
+                sign = ms_sign(tail)
+            answer += self.create({tail: v * sign})
         return answer
 
     def preferred_rep(self):
@@ -1155,7 +1201,11 @@ class Surjection:
             + (-1)^{|x|}P_a(x)\beta P_b(y)\right).
 
         The returned element is obtained by applying the table reduction
-        morphism to :meth:`comch.barratt_eccles.BarrattEccles.cartan_homotopy`.
+        morphism to :meth:`comch.barratt_eccles.BarrattEccles.cartan_homotopy`,
+        followed, for the McClure-Smith convention, by the isomorphism between
+        both conventions described in
+        :meth:`comch.surjection.SurjectionElement.compose`. The action on
+        simplicial chains of the elements of both conventions is the same.
 
         PARAMETERS
         ----------
@@ -1198,15 +1248,19 @@ class Surjection:
             convention = SurjectionElement.default_convention
         if convention not in {'Berger-Fresse', 'McClure-Smith'}:
             raise ValueError('invalid convention')
-        if arity != 2 and convention != 'Berger-Fresse':
-            raise NotImplementedError(
-                'odd Cartan homotopies currently use the '
-                'Berger-Fresse convention')
 
-        answer = BarrattEccles.cartan_homotopy(
+        def order_sign(k):
+            """Sign relating the orders of the caesuras in both conventions."""
+            caesuras = [j for idx, j in enumerate(k) if j in k[idx + 1:]]
+            return (-1) ** sum(a > b for a, b in combinations(caesuras, 2))
+
+        reduced = BarrattEccles.cartan_homotopy(
             i, arity=arity).table_reduction()
-        answer.convention = convention
-        return answer
+        if convention == 'Berger-Fresse':
+            return reduced
+        return SurjectionElement(
+            {k: order_sign(k) * v for k, v in reduced.items()},
+            torsion=reduced.torsion, convention=convention)
 
     @staticmethod
     def adem_homotopy(q, p, convention=None):

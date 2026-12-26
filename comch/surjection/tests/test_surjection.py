@@ -13,6 +13,17 @@ from comch.simplicial import SimplicialElement, Simplicial
 from comch.cubical import Cubical, CubicalElement
 
 
+def to_mcclure_smith(x):
+    """Image of *x* under the isomorphism of operads from the Berger-Fresse
+    to the McClure-Smith convention."""
+    answer = SurjectionElement(torsion=x.torsion, convention='McClure-Smith')
+    for k, v in x.items():
+        values = [i for idx, i in enumerate(k) if i in k[idx + 1:]]
+        kappa = sum(i > j for i, j in combinations(values, 2))
+        answer += answer.create({k: (-1) ** kappa * v})
+    return answer
+
+
 class TestSurjectionElement(unittest.TestCase):
 
     def setUp(self):
@@ -90,8 +101,7 @@ class TestSurjectionElement(unittest.TestCase):
                         with self.assertRaisesRegex(TypeError, attribute):
                             operation(x, y)
                         self.assertEqual(dict(x), d)
-                    elif not (name == 'compose' and d and e and a[0] != 2
-                              and a[1] == 'McClure-Smith'):
+                    else:
                         self.assertEqual(vars(operation(x, y)), vars(y))
 
     def test_rmul(self):
@@ -157,16 +167,74 @@ class TestSurjectionElement(unittest.TestCase):
         }, convention='Berger-Fresse')
         self.assertEqual(a.compose(b, 1), expected)
 
-    def test_compose_berger_fresse_derivation(self):
-        x = SurjectionElement({(1, 2, 1, 3, 1): 1},
-                              convention='Berger-Fresse')
-        y = SurjectionElement({(2, 1, 2): 1},
-                              convention='Berger-Fresse')
-        for k in (1, 2, 3):
-            d_xy = x.compose(y, k).boundary()
-            dx_y = x.boundary().compose(y, k)
-            x_dy = x.compose(y.boundary(), k)
-            self.assertEqual(d_xy, dx_y + (-1) ** x.degree * x_dy)
+    def test_compose_mcclure_smith_example(self):
+        # computed by hand from Definition 2.25 of McClure-Smith; the signs
+        # differ from those of Berger-Fresse
+        cases = [
+            ((1, 2, 1), (2, 1, 2), {
+                (2, 3, 2, 1, 2): 1,
+                (2, 1, 3, 1, 2): 1,
+                (2, 1, 2, 3, 2): -1}),
+            ((1, 2, 1, 2), (1, 2, 1), {
+                (1, 3, 1, 2, 1, 3): -1,
+                (1, 2, 3, 2, 1, 3): 1,
+                (1, 2, 1, 3, 1, 3): 1}),
+        ]
+        for k1, k2, expected in cases:
+            x = SurjectionElement({k1: 1}, convention='McClure-Smith')
+            y = SurjectionElement({k2: 1}, convention='McClure-Smith')
+            with self.subTest(x=k1, y=k2):
+                self.assertEqual(dict(x.compose(y, 1)), expected)
+
+    def test_compose_conventions(self):
+        # u -> (-1)^kappa(u) u, where kappa(u) is the number of pairs of
+        # caesuras of u with decreasing values, preserves compositions
+        for (r, d), (s, e) in product(
+                ((1, 0), (2, 1), (2, 2), (2, 3), (3, 1), (3, 2)), repeat=2):
+            if d + e > 4:
+                continue
+            for k1, k2 in product(Surjection.basis(r, d),
+                                  Surjection.basis(s, e)):
+                x = SurjectionElement({k1: 1}, convention='Berger-Fresse')
+                y = SurjectionElement({k2: 1}, convention='Berger-Fresse')
+                for i in range(1, r + 1):
+                    with self.subTest(x=k1, y=k2, position=i):
+                        self.assertEqual(
+                            to_mcclure_smith(x.compose(y, i)),
+                            to_mcclure_smith(x).compose(
+                                to_mcclure_smith(y), i))
+
+    def test_compose_associativity(self):
+        keys = [(1, 2, 1), (2, 1, 2, 1), (1, 3, 1, 2), (3, 1, 2, 3, 1)]
+        for convention in SurjectionElement.conventions:
+            basis = [SurjectionElement({k: 1}, convention=convention)
+                     for k in keys]
+            for x, y, z in product(basis, repeat=3):
+                for i, j in product(range(1, x.arity + 1),
+                                    range(1, y.arity + 1)):
+                    with self.subTest(convention=convention, x=x, y=y, z=z,
+                                      positions=(i, j)):
+                        self.assertEqual(
+                            x.compose(y, i).compose(z, i + j - 1),
+                            x.compose(y.compose(z, j), i))
+                sign = (-1) ** (y.degree * z.degree)
+                for i, j in combinations(range(1, x.arity + 1), 2):
+                    with self.subTest(convention=convention, x=x, y=y, z=z,
+                                      parallel=(i, j)):
+                        self.assertEqual(
+                            x.compose(y, i).compose(z, j + y.arity - 1),
+                            sign * x.compose(z, j).compose(y, i))
+
+    def test_compose_derivation(self):
+        for convention in SurjectionElement.conventions:
+            x = SurjectionElement({(1, 2, 1, 3, 1): 1}, convention=convention)
+            y = SurjectionElement({(2, 1, 2): 1}, convention=convention)
+            for k in (1, 2, 3):
+                d_xy = x.compose(y, k).boundary()
+                dx_y = x.boundary().compose(y, k)
+                x_dy = x.compose(y.boundary(), k)
+                with self.subTest(convention=convention, position=k):
+                    self.assertEqual(d_xy, dx_y + (-1) ** x.degree * x_dy)
 
     def test_call_simplicial_equivariance(self):
         # (sigma u)(x) = sigma u(x), permuting the output tensor factors
@@ -265,15 +333,20 @@ class TestSurjectionElement(unittest.TestCase):
             x = Simplicial.standard_element(3, torsion=2)
             self.assertEqual(bf(x), ms(x))
 
-    def test_call_simplicial_berger_fresse_operadic(self):
+    def test_call_simplicial_operadic(self):
         # (u o_k v)(x) = (-1)^{|u||v|} v(u(x), k), the Koszul sign of the
         # coendomorphism operad composition
-        u = SurjectionElement({(2, 1, 2): 1}, convention='Berger-Fresse')
-        v = SurjectionElement({(1, 2, 1): 1}, convention='Berger-Fresse')
         x = Simplicial.standard_element(3)
-        for k in (1, 2):
-            sign = (-1) ** (u.degree * v.degree)
-            self.assertEqual(u.compose(v, k)(x), sign * v(u(x), k))
+        keys = [(2, 1, 2), (1, 2, 1), (1, 2, 1, 2), (2, 3, 1, 2)]
+        for convention in SurjectionElement.conventions:
+            for k1, k2 in product(keys, repeat=2):
+                u = SurjectionElement({k1: 1}, convention=convention)
+                v = SurjectionElement({k2: 1}, convention=convention)
+                sign = (-1) ** (u.degree * v.degree)
+                for k in range(1, u.arity + 1):
+                    with self.subTest(convention=convention, u=k1, v=k2, k=k):
+                        self.assertEqual(
+                            u.compose(v, k)(x), sign * v(u(x), k))
 
     def test_call_cubical(self):
         s = self.x
@@ -398,6 +471,28 @@ class TestSurjectionElement(unittest.TestCase):
         self.assertEqual(suspension((1, 3, 2, 1, 2, 3)), {(2, 1, 2, 3): -1})
         self.assertEqual(suspension((2, 3, 1, 3, 2)), {(1, 3, 2): 1})
 
+    def test_suspension_mcclure_smith(self):
+        def suspension(k):
+            return SurjectionElement(
+                {k: 1}, convention='McClure-Smith').suspension()
+
+        self.assertFalse(suspension((1, 2, 1, 3)))
+        self.assertFalse(suspension((2, 1)))
+        self.assertFalse(suspension((1, 2, 3, 2)))
+        self.assertEqual(suspension((1, 2, 1)), {(2, 1): 1})
+        self.assertEqual(suspension((2, 1, 2)), {(1, 2): -1})
+        self.assertEqual(suspension((1, 3, 2, 1, 2, 3)), {(2, 1, 2, 3): 1})
+        self.assertEqual(suspension((2, 3, 1, 3, 2)), {(1, 3, 2): 1})
+
+    def test_suspension_conventions(self):
+        for arity, degree in ((1, 0), (2, 1), (2, 2), (2, 3), (3, 2), (3, 3),
+                              (4, 3)):
+            for k in Surjection.basis(arity, degree):
+                x = SurjectionElement({k: 1}, convention='Berger-Fresse')
+                with self.subTest(x=k):
+                    self.assertEqual(to_mcclure_smith(x.suspension()),
+                                     to_mcclure_smith(x).suspension())
+
     def test_suspension_torsion(self):
         data = {(1, 3, 2, 1, 2, 3): 1, (3, 1, 2, 1, 2, 3): 1,
                 (2, 3, 1, 2, 3, 1): 2, (3, 2, 1, 2, 3, 1): 1,
@@ -415,22 +510,25 @@ class TestSurjectionElement(unittest.TestCase):
     def test_suspension_chain_map(self):
         for arity, degree in product(range(2, 5), range(1, 5)):
             sign = (-1) ** (arity - 1)
-            for k in Surjection.basis(arity, degree):
-                x = SurjectionElement({k: 1}, convention='Berger-Fresse')
-                with self.subTest(x=k):
+            for k, convention in product(Surjection.basis(arity, degree),
+                                         SurjectionElement.conventions):
+                x = SurjectionElement({k: 1}, convention=convention)
+                with self.subTest(x=k, convention=convention):
                     self.assertEqual(x.boundary().suspension(),
                                      sign * x.suspension().boundary())
 
     def test_suspension_equivariance(self):
         for arity, degree in ((2, 0), (2, 1), (2, 2), (3, 1), (3, 2), (3, 3)):
-            for k in Surjection.basis(arity, degree):
-                x = SurjectionElement({k: 1}, convention='Berger-Fresse')
+            for k, convention in product(Surjection.basis(arity, degree),
+                                         SurjectionElement.conventions):
+                x = SurjectionElement({k: 1}, convention=convention)
                 for p in permutations(range(1, arity + 1)):
                     rho = SymmetricRingElement({p: 1})
                     sign = SymmetricGroupElement(p).sign
                     sx = x.suspension()
                     expected = sign * (rho * sx) if sx else sx
-                    with self.subTest(x=k, permutation=p):
+                    with self.subTest(x=k, convention=convention,
+                                      permutation=p):
                         self.assertEqual((rho * x).suspension(), expected)
 
     def test_suspension_compose(self):
@@ -438,10 +536,11 @@ class TestSurjectionElement(unittest.TestCase):
         # the images, where s is the arity of y
         nonzero_signs = set()
         for (r, dx), (s, dy) in product(((2, 1), (2, 2), (3, 2)), repeat=2):
-            for k1, k2 in product(Surjection.basis(r, dx),
-                                  Surjection.basis(s, dy)):
-                x = SurjectionElement({k1: 1}, convention='Berger-Fresse')
-                y = SurjectionElement({k2: 1}, convention='Berger-Fresse')
+            for k1, k2, convention in product(Surjection.basis(r, dx),
+                                              Surjection.basis(s, dy),
+                                              SurjectionElement.conventions):
+                x = SurjectionElement({k1: 1}, convention=convention)
+                y = SurjectionElement({k2: 1}, convention=convention)
                 sx, sy = x.suspension(), y.suspension()
                 for i in range(1, r + 1):
                     sign = (-1) ** ((s - 1) * (dx + i - 1))
@@ -449,11 +548,13 @@ class TestSurjectionElement(unittest.TestCase):
                     if sx and sy:
                         expected = sign * sx.compose(sy, i)
                     if expected:
-                        nonzero_signs.add(sign)
-                    with self.subTest(x=k1, y=k2, position=i):
+                        nonzero_signs.add((convention, sign))
+                    with self.subTest(x=k1, y=k2, position=i,
+                                      convention=convention):
                         self.assertEqual(
                             x.compose(y, i).suspension(), expected)
-        self.assertEqual(nonzero_signs, {1, -1})
+        self.assertEqual(nonzero_signs, set(
+            product(SurjectionElement.conventions, (1, -1))))
 
 
 class TestSurjection(unittest.TestCase):
@@ -570,9 +671,72 @@ class TestSurjection(unittest.TestCase):
         self.assertEqual(odd.torsion, 3)
         self.assertEqual(odd.arity, 6)
         self.assertEqual(odd.degree, 3)
-        with self.assertRaises(NotImplementedError):
-            Surjection.cartan_homotopy(
-                2, convention='McClure-Smith', arity=3)
+
+        for i in range(3):
+            with self.subTest(i=i):
+                expected = to_mcclure_smith(Surjection.cartan_homotopy(
+                    i, convention='Berger-Fresse', arity=3))
+                self.assertEqual(
+                    Surjection.cartan_homotopy(
+                        i, convention='McClure-Smith', arity=3), expected)
+
+    def test_may_steenrod_map_conventions(self):
+        for arity, degree in product(range(2, 5), range(4)):
+            x = Surjection.may_steenrod_map(
+                arity, degree, torsion=0, convention='Berger-Fresse')
+            y = Surjection.may_steenrod_map(
+                arity, degree, torsion=0, convention='McClure-Smith')
+            with self.subTest(arity=arity, degree=degree):
+                self.assertEqual(to_mcclure_smith(x), y)
+
+    def test_odd_cartan_relation(self):
+        # the Cartan relation for p = 3 in the surjection operad, using its
+        # compositions, action and May-Steenrod map in each convention
+        def act(permutation, element):
+            return SymmetricRingElement({permutation: 1}, torsion=3) * element
+
+        rotation, block_rotation = (2, 3, 1), (2, 3, 1, 5, 6, 4)
+        tau = (1, 4, 2, 5, 3, 6)
+        for convention in SurjectionElement.conventions:
+            def psi(i):
+                return Surjection.may_steenrod_map(
+                    3, i, torsion=3, convention=convention)
+
+            def zeta(i):
+                return Surjection.cartan_homotopy(
+                    i, convention=convention, arity=3)
+
+            def times(left, right):
+                return cup.compose(left, 1).compose(right, 4)
+
+            def interleaved(i):
+                answer = psi(i)
+                for position in (1, 3, 5):
+                    answer = answer.compose(cup, position)
+                return act(tau, answer)
+
+            cup = SurjectionElement(
+                {(1, 2): 1}, torsion=3, convention=convention)
+            r1 = SymmetricGroupElement(rotation)
+            diagonal = {
+                0: times(psi(0), psi(0)),
+                1: times(psi(0), psi(1)) + times(psi(1), act(r1, psi(0))),
+                2: times(psi(0), psi(2)) + times(psi(2), psi(0))
+                + times(psi(1), act(r1, psi(1)))
+                + times(psi(1), act(r1 ** 2, psi(1)))
+                + times(act(r1, psi(1)), act(r1 ** 2, psi(1))),
+            }
+            rho = SymmetricGroupElement(block_rotation)
+            correction = {
+                0: zeta(0).zero(),
+                1: act(rho, zeta(0)) - zeta(0),
+                2: zeta(1) + act(rho, zeta(1)) + act(rho ** 2, zeta(1)),
+            }
+            for i in range(3):
+                with self.subTest(convention=convention, i=i):
+                    self.assertEqual(
+                        zeta(i).boundary() + correction[i],
+                        diagonal[i] - interleaved(i))
 
     def test_adem_homotopy(self):
         expected = SurjectionElement({

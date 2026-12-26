@@ -69,6 +69,26 @@ class TestSymmetricRing(unittest.TestCase):
         self.assertEqual((rho * rho) * b, rho * (rho * b))
         self.assertEqual((rho ** 2) * b, rho * (rho * b))
 
+    def test_mul_arity(self):
+        # defined only if all basis elements have the same arity
+        x = SymmetricRingElement({(2, 3, 1): 1})
+        y = SymmetricRingElement({(2, 1): 1})
+        mixed = SymmetricRingElement({(2, 3, 1): 1, (2, 1): 1})
+        for a, b in ((x, y), (y, x), (x, mixed), (mixed, x), (y, mixed),
+                     (mixed, y), (mixed, mixed)):
+            with self.subTest(a=a, b=b):
+                with self.assertRaises(TypeError):
+                    a * b
+        with self.assertRaises(TypeError):
+            mixed ** 2
+
+        # products with zero are zero, although zero has no arity
+        zero = x.zero()
+        for a in (x, y, mixed, zero):
+            with self.subTest(a=a):
+                self.assertEqual(a * zero, zero)
+                self.assertEqual(zero * a, zero)
+
     def test_pow(self):
         self.assertEqual(self.x ** 2, self.y)
 

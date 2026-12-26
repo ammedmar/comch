@@ -380,7 +380,8 @@ class SymmetricRingElement(FreeModuleElement):
         ----------
         other : :class:`comch.symmetric.SymmetricRingElement` object \
         or :class:`comch.symmetric.SymmetricGroupElement` object or int
-            The element to multiply with *self*.
+            The element to multiply with *self*. Basis elements of different
+            arities cannot be multiplied and raise a ``TypeError``.
 
         RETURNS
         -------
@@ -408,6 +409,8 @@ class SymmetricRingElement(FreeModuleElement):
 
         answer = self.zero()
         for (k1, v1), (k2, v2) in product(self.items(), other.items()):
+            if len(k1) != len(k2):
+                raise TypeError('Unequal arity attribute')
             answer[SymmetricGroupElement(k1[i - 1] for i in k2)] += v1 * v2
 
         answer.preferred_rep()

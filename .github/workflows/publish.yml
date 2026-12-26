@@ -31,14 +31,17 @@ jobs:
           fi
 
       - name: Check out release source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ steps.release-ref.outputs.ref }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+
+      - name: Run unit tests
+        run: python -m unittest discover -v
 
       - name: Install build tools
         run: python -m pip install --upgrade build packaging twine

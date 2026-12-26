@@ -1,4 +1,5 @@
 include CHANGELOG.md
+recursive-include comch *.py
 recursive-include binder *
 recursive-include doc *.py *.rst
 recursive-include notebooks *.ipynb

@@ -8,6 +8,8 @@ All notable changes to ComCH are documented in this file.
 
 - `BarrattEcclesElement.suspension`, compatible with the suspension of
   surjections via table reduction.
+- Support for Python 3.14 and 3.15 is now tested, and the source distribution
+  contains the tests.
 
 ### Fixed
 

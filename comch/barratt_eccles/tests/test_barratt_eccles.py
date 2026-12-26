@@ -41,6 +41,14 @@ class TestBarrattEcclesElement(unittest.TestCase):
                 self.assertEqual(BarrattEcclesElement({key: 1}).complexity,
                                  value)
 
+        # the maximum over basis elements, also if not homogeneous
+        mixed = BarrattEcclesElement({((1, 2, 3),): 1, ((1, 2), (2, 1)): 1,
+                                      ((1, 2), (2, 1), (1, 2)): 1})
+        self.assertIsNone(mixed.arity)
+        self.assertIsNone(mixed.degree)
+        self.assertEqual(mixed.complexity, 2)
+        self.assertEqual(BarrattEcclesElement().complexity, 0)
+
     def test_complexity_filtration(self):
         # the filtration is preserved by the boundary, by the symmetric
         # action, and by composition ([BF] Section 1.6)

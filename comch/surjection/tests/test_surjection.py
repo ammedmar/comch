@@ -24,6 +24,13 @@ class TestSurjectionElement(unittest.TestCase):
     def test_complexity(self):
         self.assertEqual(self.x.complexity, 2)
 
+        # the maximum over basis elements, also if not homogeneous
+        mixed = SurjectionElement({(1, 2, 3): 1, (1, 2): 1, (1, 2, 1, 2): 1})
+        self.assertIsNone(mixed.arity)
+        self.assertIsNone(mixed.degree)
+        self.assertEqual(mixed.complexity, 3)
+        self.assertEqual(SurjectionElement().complexity, 0)
+
     def test_boundary(self):
         self.assertEqual(self.x.boundary().boundary(), self.x.zero())
 

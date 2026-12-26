@@ -38,6 +38,9 @@ All notable changes to ComCH are documented in this file.
 - Changing `default_torsion` no longer affects computations with elements over
   another ring, nor `may_steenrod_map` and Steenrod representatives with a
   given torsion. Coefficients were first reduced modulo the default torsion.
+- The documentation of `complexity`, for Barratt-Eccles and surjection elements,
+  now describes its value on non-homogeneous elements, which is the maximum over
+  basis elements and not `None`. The values are unchanged.
 
 ## 0.2.0
 

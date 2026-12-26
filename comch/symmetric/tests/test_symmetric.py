@@ -2,6 +2,9 @@ import unittest
 from itertools import product
 
 from comch.barratt_eccles import BarrattEcclesElement
+from comch.cubical import CubicalElement
+from comch.simplicial import SimplicialElement
+from comch.surjection import SurjectionElement
 from comch.symmetric import (
     SymmetricGroup, SymmetricGroupElement, SymmetricRing,
     SymmetricRingElement)
@@ -88,6 +91,32 @@ class TestSymmetricRing(unittest.TestCase):
             with self.subTest(a=a):
                 self.assertEqual(a * zero, zero)
                 self.assertEqual(zero * a, zero)
+
+    def test_action_arity(self):
+        # the action is only defined between elements of the same arity
+        data = {
+            BarrattEcclesElement: lambda r: (tuple(range(1, r + 1)),),
+            SurjectionElement: lambda r: tuple(range(1, r + 1)),
+            SimplicialElement: lambda r: ((0, 1),) * r,
+            CubicalElement: lambda r: ((2, 0),) * r,
+        }
+
+        def ring(*arities):
+            return SymmetricRingElement(
+                {tuple(range(r, 0, -1)): 1 for r in arities})
+
+        for cls, key in data.items():
+            def element(*arities):
+                return cls({key(r): 1 for r in arities})
+
+            for a, b in product(((2,), (3,), (2, 3), (3, 4), (4, 5), (1, 2)),
+                                repeat=2):
+                with self.subTest(cls=cls.__name__, ring=a, element=b):
+                    if a == b and len(a) == 1:
+                        self.assertEqual((ring(*a) * element(*b)).arity, a[0])
+                    else:
+                        with self.assertRaises(TypeError):
+                            ring(*a) * element(*b)
 
     def test_pow(self):
         self.assertEqual(self.x ** 2, self.y)

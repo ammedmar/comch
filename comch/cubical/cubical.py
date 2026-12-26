@@ -344,6 +344,8 @@ class CubicalElement(FreeModuleElement):
                 raise TypeError('only defined for equal attribute torsion')
             if self.arity != other.arity:
                 raise TypeError('Unequal arity attribute')
+            if self and other and self.arity is None:
+                raise TypeError('defined for homogeneous arity only')
 
         def sign(perm, multicube):
             weights = [cube.dimension % 2 for cube in multicube]

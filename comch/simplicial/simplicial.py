@@ -403,6 +403,8 @@ class SimplicialElement(FreeModuleElement):
                 raise TypeError('only defined for equal attribute torsion')
             if self.arity != other.arity:
                 raise TypeError('Unequal arity attribute')
+            if self and other and self.arity is None:
+                raise TypeError('defined for homogeneous arity only')
 
         def sign(perm, multispx):
             weights = [spx.dimension % 2 for spx in multispx]

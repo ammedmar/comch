@@ -35,6 +35,9 @@ All notable changes to ComCH are documented in this file.
   returned the element itself.
 - Products of `SymmetricRingElement` of different arities now raise a
   `TypeError`. Some returned sequences that are not permutations.
+- The action of a `SymmetricRingElement` on surjections, simplicial and cubical
+  chains now raises a `TypeError` if both elements are of mixed arity. Some
+  returned wrong values.
 - Changing `default_torsion` no longer affects computations with elements over
   another ring, nor `may_steenrod_map` and Steenrod representatives with a
   given torsion. Coefficients were first reduced modulo the default torsion.

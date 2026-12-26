@@ -45,16 +45,14 @@ class SurjectionElement(FreeModuleElement):
     Mathematical Proceedings of the Cambridge Philosophical Society. Vol. 137.
     No. 1. Cambridge University Press, 2004.
 
-    ATTRIBUTES
-    ----------
-    convention : :class:`string` 'Berger-Fresse' or 'McClure-Smith'.
-        The sign convention used.
-
     """
 
     default_convention = 'Berger-Fresse'
     """Class attribute: Used if :attr:`convention` is ``None`` during
         initialization."""
+
+    conventions = ('Berger-Fresse', 'McClure-Smith')
+    """Class attribute: The sign conventions supported."""
 
     def __init__(self, data=None, torsion=None, convention=None):
         r"""Initialize an element.
@@ -70,6 +68,10 @@ class SurjectionElement(FreeModuleElement):
             The integer :math:`n` of the ring :math:`\mathbb Z/n \mathbb Z`;
             :math:`n = 0` means :math:`\mathbb Z`, and negative values are
             normalized to their absolute value.
+        convention : :class:`string` or ``None``, default ``None``
+            The sign convention used, either 'Berger-Fresse' or
+            'McClure-Smith'. If ``None``, uses :attr:`default_convention`.
+            Other values raise a ``ValueError``.
 
         EXAMPLES
         --------
@@ -84,6 +86,36 @@ class SurjectionElement(FreeModuleElement):
             convention = SurjectionElement.default_convention
         self.convention = convention
         super(SurjectionElement, self).__init__(data=data, torsion=torsion)
+
+    @property
+    def convention(self):
+        """Sign convention of *self*.
+
+        Either 'Berger-Fresse' or 'McClure-Smith'. Setting it to any other
+        value raises a ``ValueError``. Setting it does not change the
+        coefficients of *self*.
+
+        RETURNS
+        _______
+        :class:`string`
+            The sign convention of *self*.
+
+        EXAMPLE
+        -------
+        >>> x = SurjectionElement({(1,2,1): 1}, convention='McClure-Smith')
+        >>> x.convention
+        'McClure-Smith'
+
+        """
+        return self.__dict__['convention']
+
+    @convention.setter
+    def convention(self, convention):
+        if convention not in self.conventions:
+            raise ValueError(
+                f'invalid convention {convention!r}, must be one of '
+                + ' or '.join(repr(c) for c in self.conventions))
+        self.__dict__['convention'] = convention
 
     def __str__(self):
         string = super().__str__()

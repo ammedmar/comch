@@ -1,6 +1,7 @@
 import unittest
 from itertools import combinations, permutations, product
 from math import comb
+from unittest import mock
 
 from comch.barratt_eccles import BarrattEccles
 from comch.surjection import Surjection, SurjectionElement
@@ -39,6 +40,31 @@ class TestSurjectionElement(unittest.TestCase):
 
         self.x.set_torsion(2)
         self.assertEqual(self.x.boundary().boundary(), self.x.zero())
+
+    def test_convention(self):
+        # only the two supported conventions are accepted
+        for convention in ('BF', 'berger-fresse', '', 0, ['Berger-Fresse']):
+            with self.subTest(convention=convention):
+                with self.assertRaisesRegex(ValueError, 'convention'):
+                    SurjectionElement({(1, 2, 1): 1}, convention=convention)
+                with self.assertRaisesRegex(ValueError, 'convention'):
+                    SurjectionElement(convention=convention)
+                with self.assertRaisesRegex(ValueError, 'convention'):
+                    self.x.convention = convention
+                self.assertEqual(self.x.convention, 'Berger-Fresse')
+                with self.assertRaisesRegex(ValueError, 'convention'):
+                    Surjection.may_steenrod_map(2, 1, convention=convention)
+                with mock.patch.object(
+                        SurjectionElement, 'default_convention', convention):
+                    with self.assertRaisesRegex(ValueError, 'convention'):
+                        SurjectionElement()
+
+        for convention in ('Berger-Fresse', 'McClure-Smith'):
+            x = SurjectionElement({(1, 2, 1): 1}, convention=convention)
+            self.assertEqual(x.convention, convention)
+            self.assertEqual(x.boundary().convention, convention)
+            self.assertEqual(vars(x),
+                             {'convention': convention, 'torsion': 0})
 
     def test_rmul(self):
         rho = SymmetricRing.rotation_element(3)

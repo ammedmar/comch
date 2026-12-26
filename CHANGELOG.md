@@ -18,6 +18,9 @@ All notable changes to ComCH are documented in this file.
   conventions. In 0.1.5 and 0.2.0 it was not a chain map in general, except
   modulo 2, and representatives of odd-prime Steenrod operations on cubes could
   have the wrong sign.
+- Sign conventions of surjections other than `'Berger-Fresse'` and
+  `'McClure-Smith'` now raise a `ValueError`. They were accepted, and boundaries
+  were zero except modulo 2.
 - `BarrattEcclesElement.complexity` now returns the complexity of [BF, Section
   1.6]. It returned the degree, which is only an upper bound from arity 3 on.
 - Powers of `SymmetricRingElement` are now iterated products in the group ring.

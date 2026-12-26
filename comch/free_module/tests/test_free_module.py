@@ -232,7 +232,7 @@ class TestModule(unittest.TestCase):
                                       data=original):
                         self.assertEqual(vars(y), attributes)
                         y.set_torsion(2)
-                        y.convention = 'other'
+                        y.convention = 'McClure-Smith'
                         self.assertEqual(vars(x), attributes)
                         self.assertEqual(x, value)
                         y = operation(x)
@@ -276,7 +276,7 @@ class TestModule(unittest.TestCase):
                     # the copy is independent of the original
                     attributes, value = dict(vars(x)), dict(x)
                     y.set_torsion(1)
-                    y.convention = 'other'
+                    y.convention = 'Berger-Fresse'
                     self.assertEqual(vars(x), attributes)
                     self.assertEqual(dict(x), value)
 

@@ -115,8 +115,62 @@ class TestSymmetricRing(unittest.TestCase):
                     if a == b and len(a) == 1:
                         self.assertEqual((ring(*a) * element(*b)).arity, a[0])
                     else:
-                        with self.assertRaises(TypeError):
+                        with self.assertRaisesRegex(TypeError,
+                                                    'Unequal arity'):
                             ring(*a) * element(*b)
+
+    def test_action_zero(self):
+        # the action is bilinear, although zero has no arity
+        data = {
+            BarrattEcclesElement: ((1, 2, 3), (2, 1, 3)),
+            SurjectionElement: (1, 2, 3),
+            SimplicialElement: ((0,), (0, 1), (1,)),
+            CubicalElement: ((2,), (0,), (2,)),
+        }
+        for cls, key in data.items():
+            for torsion in (0, 3):
+                x = cls({key: 1}, torsion=torsion)
+                mixed = x + cls({key[:2] if cls is not BarrattEcclesElement
+                                 else ((1, 2),): 1}, torsion=torsion)
+                rho = SymmetricRing.rotation_element(3, torsion=torsion)
+                norm = SymmetricRing.norm_element(3, torsion=torsion)
+                t = SymmetricRing.transposition_element(3, torsion=torsion)
+                pairs = {
+                    'r * 0': (rho, x.zero()),
+                    'mixed * 0': (rho + rho.create({(2, 1): 1}), x.zero()),
+                    '0 * x': (rho.zero(), x),
+                    '0 * mixed': (rho.zero(), mixed),
+                    '0 * 0': (rho.zero(), x.zero()),
+                    'permutation * 0': (
+                        SymmetricGroupElement((2, 3, 1)), x.zero()),
+                }
+                for name, (a, b) in pairs.items():
+                    with self.subTest(cls=cls.__name__, torsion=torsion,
+                                      pair=name):
+                        y = a * b
+                        self.assertIs(type(y), cls)
+                        self.assertEqual(y, x.zero())
+                        self.assertEqual(vars(y), vars(x.zero()))
+                        self.assertIsNot(y, b)
+                with self.subTest(cls=cls.__name__, torsion=torsion):
+                    self.assertEqual((norm * t) * x, norm * (t * x))
+
+                # the torsions must agree, also for zero
+                with self.assertRaises(TypeError):
+                    rho * cls(torsion=7)
+
+    def test_mul_permutation(self):
+        # permutations are identified with basis elements of the ring
+        x = SymmetricRingElement({(2, 3, 1): 2, (2, 1, 3): -1}, torsion=5)
+        pi = SymmetricGroupElement((1, 3, 2))
+        as_ring = SymmetricRingElement({pi: 1}, torsion=5)
+        self.assertEqual(x * pi, x * as_ring)
+        self.assertEqual(pi * x, as_ring * x)
+        self.assertEqual((x * pi).torsion, 5)
+        for a, b in ((x, SymmetricGroupElement((2, 1))),
+                     (SymmetricGroupElement((2, 1)), x)):
+            with self.assertRaisesRegex(TypeError, 'Unequal arity'):
+                a * b
 
     def test_pow(self):
         self.assertEqual(self.x ** 2, self.y)
@@ -151,6 +205,12 @@ class TestSymmetricRing(unittest.TestCase):
         # zero, and independence of the result from the original
         self.assertFalse(self.x.zero() ** 2)
         self.assertIsNot(self.x ** 1, self.x)
+
+        # the power 0 requires an arity
+        for x in (self.x.zero(),
+                  SymmetricRingElement({(1, 2): 1, (1, 2, 3): 1})):
+            with self.assertRaisesRegex(TypeError, 'arity'):
+                x ** 0
 
         # negative powers are not defined
         for times in (-1, -2):

@@ -137,7 +137,7 @@ class SymmetricGroupElement(tuple):
         # default to method in *other*
         if not isinstance(other, SymmetricGroupElement):
             as_ring = SymmetricRingElement({self: 1}, torsion=other.torsion)
-            return other.__rmul__(as_ring)
+            return as_ring * other
 
         if self.arity != other.arity:
             raise TypeError('Unequal arity attribute')
@@ -401,6 +401,9 @@ class SymmetricRingElement(FreeModuleElement):
         if isinstance(other, int):
             return super().__rmul__(other)
 
+        if isinstance(other, SymmetricGroupElement):
+            other = self.create({other: 1})
+
         if not isinstance(other, SymmetricRingElement):
             return other.__rmul__(self)
 
@@ -423,6 +426,8 @@ class SymmetricRingElement(FreeModuleElement):
         ----------
         times : :class:`int` non-negative
             The number of factors. Negative values raise a ``ValueError``.
+            The power 0 is the identity of the arity of *self*, and raises a
+            ``TypeError`` if *self* is zero or not homogeneous.
 
         RETURNS
         -------
@@ -439,6 +444,9 @@ class SymmetricRingElement(FreeModuleElement):
         if times < 0:
             raise ValueError('only defined for non-negative powers')
         if times == 0:
+            if self.arity is None:
+                raise TypeError('power 0 only defined for nonzero elements '
+                                'of homogeneous arity')
             return SymmetricRing.identity_element(self.arity, self.torsion)
         answer = self.create(self)
         for i in range(times - 1):

@@ -240,6 +240,8 @@ class BarrattEcclesElement(FreeModuleElement):
         ----------
         other : :class:`int` or :class:`comch.symmetric.SymmetricRingElement`.
             The element to left act on *self* with.
+            Unless one of them is zero, both must be homogeneous of the same
+            arity; otherwise a ``TypeError`` is raised.
 
         RETURNS
         _______
@@ -262,7 +264,8 @@ class BarrattEcclesElement(FreeModuleElement):
             raise NotImplementedError
         if self.torsion != other.torsion:
             raise TypeError('only defined for equal attribute torsion')
-        if self.arity != other.arity:
+        if self and other and (
+                self.arity is None or self.arity != other.arity):
             raise TypeError('Unequal arity attribute')
         answer = self.zero()
         for (k1, v1), (k2, v2) in product(self.items(), other.items()):

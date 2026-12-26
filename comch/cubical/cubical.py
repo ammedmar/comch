@@ -318,6 +318,8 @@ class CubicalElement(FreeModuleElement):
         ----------
         other : :class:`int` or :class:`comch.symmetric.SymmetricElement`.
             The symmetric ring element left acting on *self*.
+            Unless one of them is zero, both must be homogeneous of the same
+            arity; otherwise a ``TypeError`` is raised.
 
         RETURNS
         _______
@@ -342,10 +344,9 @@ class CubicalElement(FreeModuleElement):
                     SymmetricRingElement not {type(other)}')
             if self.torsion != other.torsion:
                 raise TypeError('only defined for equal attribute torsion')
-            if self.arity != other.arity:
+            if self and other and (
+                    self.arity is None or self.arity != other.arity):
                 raise TypeError('Unequal arity attribute')
-            if self and other and self.arity is None:
-                raise TypeError('defined for homogeneous arity only')
 
         def sign(perm, multicube):
             weights = [cube.dimension % 2 for cube in multicube]

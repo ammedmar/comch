@@ -238,9 +238,9 @@ class SimplicialElement(FreeModuleElement):
 
         EXAMPLE
         -------
-        >>> x = SimplicialElement({((0,), (0, 1, 2)): 1,\
-                                   ((0, 1), (1, 2)): -1,\
-                                   ((0, 1, 2), (2,)): 1})
+        >>> x = SimplicialElement({((0,), (0, 1, 2)): 1,
+        ...                        ((0, 1), (1, 2)): -1,
+        ...                        ((0, 1, 2), (2,)): 1})
         >>> print(x)
         ((0,),(0,1,2)) - ((0,1),(1,2)) + ((0,1,2),(2,))
 

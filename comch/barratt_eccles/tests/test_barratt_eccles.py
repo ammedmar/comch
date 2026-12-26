@@ -26,6 +26,41 @@ class TestBarrattEcclesElement(unittest.TestCase):
     def test_complexity(self):
         self.assertEqual(self.x.complexity, 1)
 
+        # the maximum over i < j of the number of variations in the order in
+        # which i and j occur ([BF] Section 1.6), here computed by hand
+        values = {
+            ((1, 2, 3),): 0,
+            ((1, 2), (2, 1), (1, 2)): 2,
+            ((1, 2, 3), (2, 1, 3), (2, 3, 1)): 1,
+            ((1, 2, 3), (2, 1, 3), (1, 2, 3)): 2,
+            ((1, 2, 3), (2, 1, 3), (2, 3, 1), (2, 1, 3)): 2,
+            ((1, 2, 3, 4), (2, 1, 3, 4), (2, 1, 4, 3), (4, 2, 1, 3)): 1,
+        }
+        for key, value in values.items():
+            with self.subTest(key=key):
+                self.assertEqual(BarrattEcclesElement({key: 1}).complexity,
+                                 value)
+
+    def test_complexity_filtration(self):
+        # the filtration is preserved by the boundary, by the symmetric
+        # action, and by composition ([BF] Section 1.6)
+        elements = [BarrattEcclesElement({k: 1}) for arity, degree in
+                    ((2, 1), (2, 2), (3, 1), (3, 2))
+                    for k in basis(arity, degree)]
+        for x in elements:
+            self.assertLessEqual(x.boundary().complexity, x.complexity)
+            for p in permutations(range(1, x.arity + 1)):
+                rho = SymmetricRingElement({p: 1})
+                self.assertEqual((rho * x).complexity, x.complexity)
+
+        # up to the actions, the initial permutations are the identity
+        elements = [x for x in elements
+                    if all(k[0] == tuple(sorted(k[0])) for k in x)]
+        for x, y in product(elements, repeat=2):
+            for i in range(1, x.arity + 1):
+                self.assertLessEqual(x.compose(y, i).complexity,
+                                     max(x.complexity, y.complexity))
+
     def test_degree(self):
         self.assertEqual(self.x.degree, 1)
 

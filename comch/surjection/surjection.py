@@ -122,10 +122,10 @@ class SurjectionElement(FreeModuleElement):
         return string.replace(', ', ',')
 
     def _check_attributes(self, other):
-        """Raises a ``TypeError`` unless *self* and *other* are defined over
-        the same ring and with the same sign convention."""
+        """Raises a ``TypeError`` unless *self* and *other* are of the same
+        class and defined over the same ring with the same sign convention."""
         super()._check_attributes(other)
-        if self.convention != getattr(other, 'convention', None):
+        if self.convention != other.convention:
             raise TypeError('only defined for equal attribute convention')
 
     @property
@@ -700,7 +700,7 @@ class SurjectionElement(FreeModuleElement):
         _______
         :class:`comch.surjection.SurjectionElement`
             The operadic composition of *self* and *other*. If they have
-            different torsion or convention a ``TypeError`` is raised.
+            different class, torsion or convention a ``TypeError`` is raised.
 
         EXAMPLE
         -------

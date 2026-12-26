@@ -5,6 +5,7 @@ from math import comb
 from unittest import mock
 
 from comch.barratt_eccles import BarrattEccles
+from comch.free_module import FreeModuleElement
 from comch.surjection import Surjection, SurjectionElement
 from comch.symmetric import (
     SymmetricGroupElement, SymmetricRing, SymmetricRingElement)
@@ -369,6 +370,14 @@ class TestSurjectionElement(unittest.TestCase):
         xy = x.compose(y, i)
         d_xy = xy.boundary()
         self.assertEqual(d_xy - dx_y - (-1) ** (x.degree) * x_dy, x.zero())
+
+    def test_compose_class(self):
+        for y in (BarrattEccles.may_steenrod_map(2, 1),
+                  SymmetricRingElement({(1, 2): 1}),
+                  FreeModuleElement({(1, 2): 1}), FreeModuleElement()):
+            with self.subTest(y=y):
+                with self.assertRaisesRegex(TypeError, 'class'):
+                    self.x.compose(y, 1)
 
     def test_suspension(self):
         def suspension(k):

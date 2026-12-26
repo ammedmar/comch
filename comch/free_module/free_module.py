@@ -67,8 +67,12 @@ class FreeModuleElement(Counter):
         return abs(torsion)
 
     def _check_attributes(self, other):
-        """Raises a ``TypeError`` unless *self* and *other* are defined over
-        the same ring. Subclasses with further attributes extend it."""
+        """Raises a ``TypeError`` unless *self* and *other* are of the same
+        class and defined over the same ring. Subclasses with further
+        attributes extend it."""
+        if type(self) is not type(other):
+            raise TypeError('only defined for elements of the same class, not '
+                            f'{type(self).__name__} and {type(other).__name__}')
         if self.torsion != other.torsion:
             raise TypeError('only defined for equal attribute torsion')
 
@@ -115,7 +119,8 @@ class FreeModuleElement(Counter):
         PARAMETERS
         ----------
         other : :class:`comch.free_module.FreeModuleElement` object
-            The element to add to *self*.
+            The element to add to *self*, of the same class and over
+            the same ring. Otherwise a ``TypeError`` is raised.
 
         RETURNS
         -------
@@ -140,7 +145,8 @@ class FreeModuleElement(Counter):
         PARAMETERS
         ----------
         other : :class:`comch.free_module.FreeModuleElement` object
-            The element to subtract from *self*.
+            The element to subtract from *self*, of the same class and over
+            the same ring. Otherwise a ``TypeError`` is raised.
 
         RETURNS
         -------
@@ -266,7 +272,8 @@ class FreeModuleElement(Counter):
         PARAMETERS
         ----------
         other : :class:`comch.free_module.FreeModuleElement` object
-            The element to add to *self*.
+            The element to add to *self*, of the same class and over
+            the same ring. Otherwise a ``TypeError`` is raised.
 
         EXAMPLE
         -------
@@ -287,7 +294,8 @@ class FreeModuleElement(Counter):
         PARAMETERS
         ----------
         other : :class:`comch.free_module.FreeModuleElement` object
-            The element to subtract from *self*.
+            The element to subtract from *self*, of the same class and over
+            the same ring. Otherwise a ``TypeError`` is raised.
 
         EXAMPLE
         -------

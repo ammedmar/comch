@@ -3,6 +3,7 @@ import operator
 import pickle
 import unittest
 from collections import Counter
+from itertools import product
 from unittest import mock
 
 from comch.barratt_eccles import BarrattEccles, BarrattEcclesElement
@@ -30,6 +31,44 @@ class TestModule(unittest.TestCase):
 
     def test_sub(self):
         self.assertEqual(self.x - self.y, FreeModuleElement({'a': 1, 'b': 2}))
+
+    def test_mixed_classes(self):
+        # sums are only defined between elements of the same class, also if
+        # one of them is zero or a plain free module element
+        class Subclass(SurjectionElement):
+            pass
+
+        data = {
+            FreeModuleElement: {'a': 1},
+            SymmetricRingElement: {(2, 1): 1},
+            BarrattEcclesElement: {((1, 2), (2, 1)): 1},
+            SurjectionElement: {(1, 2, 1): 1},
+            Subclass: {(1, 2, 1): 1},
+            SimplicialElement: {((0, 1),): 1},
+            CubicalElement: {((2, 0),): 1},
+        }
+        operations = (operator.add, operator.sub, operator.iadd,
+                      operator.isub)
+        for (a, d), (b, e) in product(data.items(), repeat=2):
+            for d, e in product((d, {}), (e, {})):
+                for operation in operations:
+                    x, y = a(d, torsion=3), b(e, torsion=3)
+                    with self.subTest(x=a.__name__, y=b.__name__,
+                                      data=(d, e), operation=operation):
+                        if a is b:
+                            self.assertIs(type(operation(x, y)), a)
+                        else:
+                            with self.assertRaisesRegex(TypeError, 'class'):
+                                operation(x, y)
+                            self.assertEqual(x, d)
+                            self.assertEqual(y, e)
+
+        # nor with objects that are not elements
+        for y in (0, 1, {'a': 1}, Counter({'a': 1}), None):
+            for operation in operations:
+                with self.subTest(y=y, operation=operation):
+                    with self.assertRaisesRegex(TypeError, 'class'):
+                        operation(self.x, y)
 
     def test_rmul(self):
         self.c = 3

@@ -34,6 +34,11 @@ All notable changes to ComCH are documented in this file.
   conventions, so `convention` must be given to combine their values. The
   composition of symmetric ring elements now also requires equal torsion if the
   first is zero.
+- Sums and differences of elements of different classes, for example a
+  Barratt-Eccles element and a simplicial one, now raise a `TypeError`, also if
+  one of them is zero or a plain `FreeModuleElement`. They returned an element of
+  the class of the first, or failed with an unrelated error. The composition of
+  a surjection with an element of another class also raises a `TypeError`.
 - Powers of `SymmetricRingElement` are now iterated products in the group ring.
   Cross terms were missing and coefficients were not raised to the power.
   Negative powers now raise a `ValueError`.

@@ -479,9 +479,6 @@ class SymmetricRingElement(FreeModuleElement):
         (3,2,4,1) + (2,3,4,1) - (1,3,2,4) - (1,2,3,4)
 
         """
-        if not self:
-            return self.zero()
-
         if self.torsion != other.torsion:
             raise TypeError('only defined for equal attribute torsion')
 

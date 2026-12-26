@@ -66,6 +66,12 @@ class FreeModuleElement(Counter):
             raise TypeError('torsion must be an integer')
         return abs(torsion)
 
+    def _check_attributes(self, other):
+        """Raises a ``TypeError`` unless *self* and *other* are defined over
+        the same ring. Subclasses with further attributes extend it."""
+        if self.torsion != other.torsion:
+            raise TypeError('only defined for equal attribute torsion')
+
     def __reduce__(self):
         """Used by :mod:`copy` and :mod:`pickle`.
 
@@ -117,8 +123,7 @@ class FreeModuleElement(Counter):
         FreeModuleElement({'a': 2, 'b': 2})
 
         """
-        if self.torsion != other.torsion:
-            raise TypeError('only defined for equal attribute torsion')
+        self._check_attributes(other)
         answer = self.create(self)
         answer.update(other)
         answer.preferred_rep()
@@ -143,8 +148,7 @@ class FreeModuleElement(Counter):
         FreeModuleElement({'b': 2})
 
         """
-        if self.torsion != other.torsion:
-            raise TypeError('only defined for equal attribute torsion')
+        self._check_attributes(other)
         answer = self.create(self)
         answer.subtract(other)
         answer.preferred_rep()
@@ -267,8 +271,7 @@ class FreeModuleElement(Counter):
         FreeModuleElement({'b': 8, 'a': 4})
 
         """
-        if self.torsion != other.torsion:
-            raise TypeError('only defined for equal attribute torsion')
+        self._check_attributes(other)
         self.update(other)
         self.preferred_rep()
         return self
@@ -289,8 +292,7 @@ class FreeModuleElement(Counter):
         FreeModuleElement({'a': -2, 'b': -4})
 
         """
-        if self.torsion != other.torsion:
-            raise TypeError('only defined for equal attribute torsion')
+        self._check_attributes(other)
         self.subtract(other)
         self.preferred_rep()
         return self

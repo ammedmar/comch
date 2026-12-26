@@ -1,3 +1,4 @@
+import operator
 import unittest
 from itertools import combinations, permutations, product
 from math import comb
@@ -65,6 +66,32 @@ class TestSurjectionElement(unittest.TestCase):
             self.assertEqual(x.boundary().convention, convention)
             self.assertEqual(vars(x),
                              {'convention': convention, 'torsion': 0})
+
+    def test_mixed_attributes(self):
+        # sums and compositions require equal torsion and convention, also
+        # for zero and over Z/2, where the signs of the conventions agree
+        operations = {
+            'add': operator.add, 'sub': operator.sub,
+            'iadd': operator.iadd, 'isub': operator.isub,
+            'compose': lambda x, y: x.compose(y, 1),
+        }
+        attributes = list(product((0, 2, 3),
+                                  ('Berger-Fresse', 'McClure-Smith')))
+        data = ({(1, 2, 1): 1}, {})
+        for (a, b), (d, e) in product(product(attributes, repeat=2),
+                                      product(data, repeat=2)):
+            for name, operation in operations.items():
+                x = SurjectionElement(d, *a)
+                y = SurjectionElement(e, *b)
+                with self.subTest(x=a, y=b, data=(d, e), operation=name):
+                    if a != b:
+                        attribute = 'torsion' if a[0] != b[0] else 'convention'
+                        with self.assertRaisesRegex(TypeError, attribute):
+                            operation(x, y)
+                        self.assertEqual(dict(x), d)
+                    elif not (name == 'compose' and d and e and a[0] != 2
+                              and a[1] == 'McClure-Smith'):
+                        self.assertEqual(vars(operation(x, y)), vars(y))
 
     def test_rmul(self):
         rho = SymmetricRing.rotation_element(3)

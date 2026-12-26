@@ -222,6 +222,12 @@ class TestSymmetricRing(unittest.TestCase):
         self.assertEqual(self.x.compose(SymmetricRingElement({(2, 1): 1}), 3),
                          SymmetricRingElement({(6, 2, 5, 4, 3, 1): 1}))
 
+        # the torsions must agree, also for zero
+        for x in (self.x, self.x.zero()):
+            for y in (self.y, self.y.zero()):
+                with self.assertRaisesRegex(TypeError, 'torsion'):
+                    x.compose(y.create(y).set_torsion(5), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

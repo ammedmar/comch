@@ -23,6 +23,15 @@ All notable changes to ComCH are documented in this file.
   were zero except modulo 2.
 - `BarrattEcclesElement.complexity` now returns the complexity of [BF, Section
   1.6]. It returned the degree, which is only an upper bound from arity 3 on.
+- Sums and differences of surjections with different conventions, and their
+  compositions if the convention or torsion are different, now raise a
+  `TypeError`. The attributes of the second element were ignored. This includes
+  sums over Z/2, where the conventions agree and the values were correct, and
+  sums with zero. In particular, `Surjection.may_steenrod_map` and
+  `Surjection.steenrod_operation_representative` have different default
+  conventions, so `convention` must be given to combine their values. The
+  composition of symmetric ring elements now also requires equal torsion if the
+  first is zero.
 - Powers of `SymmetricRingElement` are now iterated products in the group ring.
   Cross terms were missing and coefficients were not raised to the power.
   Negative powers now raise a `ValueError`.

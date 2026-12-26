@@ -121,6 +121,13 @@ class SurjectionElement(FreeModuleElement):
         string = super().__str__()
         return string.replace(', ', ',')
 
+    def _check_attributes(self, other):
+        """Raises a ``TypeError`` unless *self* and *other* are defined over
+        the same ring and with the same sign convention."""
+        super()._check_attributes(other)
+        if self.convention != getattr(other, 'convention', None):
+            raise TypeError('only defined for equal attribute convention')
+
     @property
     def arity(self):
         """Arity of *self*.
@@ -691,7 +698,8 @@ class SurjectionElement(FreeModuleElement):
         RETURNS
         _______
         :class:`comch.surjection.SurjectionElement`
-            The operadic composition of *self* and *other*.
+            The operadic composition of *self* and *other*. If they have
+            different torsion or convention a ``TypeError`` is raised.
 
         EXAMPLE
         -------
@@ -735,6 +743,7 @@ class SurjectionElement(FreeModuleElement):
         def ms_sign(positions, k1, p, k2):
             raise NotImplementedError
 
+        self._check_attributes(other)
         answer = self.zero()
         for (k1, v1), (k2, v2) in product(self.items(), other.items()):
             positions = [idx for idx, j in enumerate(k1) if j == position]
@@ -912,7 +921,12 @@ class Surjection:
             :math:`n = 0` means :math:`\mathbb Z`, and negative values are
             normalized to their absolute value.
         convention : :class:`string` or ``None``, default ``None``
-            The sign convention of the surjection operad.
+            The sign convention of the surjection operad. If ``None``,
+            :attr:`comch.surjection.SurjectionElement.default_convention`
+            is used. The default of :meth:`steenrod_operation_representative`
+            is the McClure-Smith convention, so to combine the values of both
+            methods, also over :math:`\mathbb Z/2`, the convention must be
+            given.
 
         RETURNS
         _______

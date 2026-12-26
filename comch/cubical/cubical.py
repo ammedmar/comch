@@ -523,7 +523,7 @@ class CubicalElement(FreeModuleElement):
                 return None, None
 
         if not self:
-            return self
+            return self.zero()
 
         if self.degree is None:
             raise TypeError('only for homogeneous elements')

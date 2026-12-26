@@ -287,7 +287,7 @@ class BarrattEcclesElement(FreeModuleElement):
 
         """
         if not self:
-            return self
+            return self.zero()
 
         answer = BarrattEcclesElement(torsion=self.torsion)
         for k, v in self.items():
@@ -446,7 +446,7 @@ class BarrattEcclesElement(FreeModuleElement):
 
         """
         if not self:
-            return self
+            return self.zero()
         if self.arity is None or self.degree is None:
             raise TypeError('defined for homogeneous elements only')
         r = self.arity

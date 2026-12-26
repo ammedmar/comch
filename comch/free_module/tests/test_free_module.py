@@ -84,6 +84,62 @@ class TestModule(unittest.TestCase):
             ]
             self.assertTrue(all(not element for element in elements))
 
+    def test_attributes_not_shared(self):
+        # changing an attribute of a result does not change the original, and
+        # vice versa, while results inherit the attributes of the original
+        rho = SymmetricRingElement({(2, 1): 1}, torsion=9)
+        operations = {
+            'create': lambda x: x.create(dict(x)),
+            'zero': lambda x: x.zero(),
+            'add': lambda x: x + x,
+            'sub': lambda x: x - x,
+            'rmul': lambda x: 2 * x,
+            'neg': lambda x: -x,
+        }
+        ring = {'mul': lambda x: x * x,
+                'pow': lambda x: x ** 2,
+                'compose': lambda x: x.compose(x, 1)}
+        boundary = {'boundary': lambda x: x.boundary()}
+        action = {'action': lambda x: rho * x if x else x.zero()}
+        orbit = {'orbit': lambda x: x.orbit()}
+        operad = {'compose': lambda x: x.compose(x, 1) if x else x.zero(),
+                  'suspension': lambda x: x.suspension()}
+        diagonal = {'diagonal': lambda x: x.iterated_diagonal()
+                    if x else x.zero()}
+        join = {'join': lambda x: x.join()}
+
+        cases = [
+            (FreeModuleElement, {'a': 3}, {}),
+            (SymmetricRingElement, {(2, 1): 3}, ring),
+            (BarrattEcclesElement, {((1, 2), (2, 1)): 3},
+             {**boundary, **action, **orbit, **operad}),
+            (SurjectionElement, {(1, 2, 1): 3},
+             {**boundary, **action, **orbit, **operad}),
+            (SimplicialElement, {((0, 1), (1, 2)): 3},
+             {**boundary, **action,
+              'one_reduced': lambda x: x.one_reduced()}),
+            (SimplicialElement, {((0, 1, 2),): 3}, diagonal),
+            (CubicalElement, {((2, 0), (1, 2)): 3},
+             {**boundary, **action, **join}),
+            (CubicalElement, {((2, 2),): 3}, diagonal),
+        ]
+        for cls, data, specific in cases:
+            for name, operation in {**operations, **specific}.items():
+                for original in (data, {}):
+                    x = cls(original, torsion=9)
+                    attributes, value = dict(vars(x)), dict(x)
+                    y = operation(x)
+                    with self.subTest(cls=cls.__name__, operation=name,
+                                      data=original):
+                        self.assertEqual(vars(y), attributes)
+                        y.set_torsion(2)
+                        y.convention = 'other'
+                        self.assertEqual(vars(x), attributes)
+                        self.assertEqual(x, value)
+                        y = operation(x)
+                        x.set_torsion(2)
+                        self.assertEqual(y.torsion, 9)
+
 
 if __name__ == '__main__':
     unittest.main()

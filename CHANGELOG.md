@@ -25,6 +25,9 @@ All notable changes to ComCH are documented in this file.
   Negative powers now raise a `ValueError`.
 - Products of `SymmetricRingElement` can now act on Barratt-Eccles elements.
   Their basis elements were plain tuples, which raised an error.
+- Results of operations no longer share `torsion`, `convention` and other
+  attributes with the original element, so changing them in one does not
+  affect the other. This concerned all classes of elements.
 
 ## 0.2.0
 

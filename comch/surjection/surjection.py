@@ -767,7 +767,7 @@ class SurjectionElement(FreeModuleElement):
 
         """
         if not self:
-            return self
+            return self.zero()
         if self.arity is None or self.degree is None:
             raise TypeError('defined for homogeneous elements only')
         if self.convention != 'Berger-Fresse':

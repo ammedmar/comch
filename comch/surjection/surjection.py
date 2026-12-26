@@ -402,7 +402,18 @@ class SurjectionElement(FreeModuleElement):
         :meth:`comch.cubical.CubicalElement.join`. The implementation includes
         the Koszul sign produced by reordering homogeneous tensor factors, the
         signs in the cubical joins, and the sign needed when the operation is
-        applied to a tensor factor other than the first one.
+        applied to a tensor factor other than the first one. These depend on
+        the sign convention of *self*.
+
+        For both shapes and conventions the action is a chain map, that is,
+        :math:`(\partial u)(x) = \partial (u(x)) - (-1)^{|u|} u(\partial x)`,
+        and it is equivariant. On simplicial chains it is also compatible, up
+        to the Koszul sign, with the operadic composition of surjections as
+        implemented in :meth:`compose`, that is, for the Berger-Fresse
+        convention or modulo 2. On cubical chains it is not compatible, even
+        modulo 2: for example, the action of
+        :math:`(1,2,1) \circ_1 (1,2)` on the square is not that of
+        :math:`(1,2,1)` followed by that of :math:`(1,2)` on the first factor.
 
         The parameter *coord* counts tensor factors starting from 1:
         ``coord=1`` acts on the first tensor factor, ``coord=2`` on the
@@ -492,7 +503,7 @@ class SurjectionElement(FreeModuleElement):
             the inner intervals.
 
             """
-            dims = [len(spx) - 1 for spx in k2]
+            dims = [e.dimension for e in k2]
             inner = [k1[idx] in k1[idx + 1:] for idx in range(len(k1))]
             lengths = [d + 1 if is_inner else d
                        for d, is_inner in zip(dims, inner)]
@@ -542,21 +553,19 @@ class SurjectionElement(FreeModuleElement):
         def cubical(self, other, coord):
             """Action on cubical Eilenberg-Zilber elements."""
 
-            def cubical_sign(k1, k2, groups):
-                weights = [cube.dimension % 2 for cube in k2]
-                if self.arity <= 2:
-                    sign_exp = sum((len(group) - 1) * weights[group[0]]
-                                   for group in groups)
-                    sign_exp += sum(
-                        (len(left) - 1) * (len(right) - 1)
-                        for i, left in enumerate(groups)
-                        for right in groups[i + 1:]
-                        if left[0] > right[0])
-                else:
-                    sign_exp = sum((len(group) - 1 - idx) * weights[i]
-                                   for group in groups
-                                   for idx, i in enumerate(group))
-                    sign_exp += sum(len(group) - 1 for group in groups)
+            def join_sign(group):
+                """Returns the sign relating the iterated join of the given
+                cubes to its version without Koszul signs.
+
+                The method *join* associates from the left and carries its
+                own Koszul signs. Multiplying by this sign removes them, so
+                that the remaining sign is the same as for simplices.
+
+                """
+                k = len(group)
+                sign_exp = (k - 1) * (k - 2) // 2
+                sign_exp += sum((k - 1 - idx) * cube.dimension
+                                for idx, cube in enumerate(group))
                 return (-1) ** (sign_exp % 2)
 
             answer = other.zero()
@@ -566,24 +575,23 @@ class SurjectionElement(FreeModuleElement):
                 i, j = coord - 1, coord + len(k1) - 1
                 left, k2, right = k2[:i], k2[i:j], k2[j:]
                 to_dist = []
-                groups = []
                 zero_summand = False
                 for i in range(1, max(k1) + 1):
-                    group = [idx for idx, value in enumerate(k1)
-                             if value == i]
-                    key_to_join = tuple(k2[idx] for idx in group)
-                    joined = other.create({key_to_join: 1}).join()
+                    group = tuple(cube for idx, cube in enumerate(k2)
+                                  if k1[idx] == i)
+                    joined = other.create({group: join_sign(group)}).join()
                     if not joined:
                         zero_summand = True
                         break
-                    groups.append(group)
                     to_dist.append(joined)
                 if not zero_summand:
                     if self.torsion == 2:
                         sign = 1
                     else:
-                        sign = compute_sign(k1, k2)
-                        sign *= cubical_sign(k1, k2, groups)
+                        if self.convention == 'McClure-Smith':
+                            sign = compute_sign(k1, k2)
+                        else:
+                            sign = compute_sign_bf(k1, k2)
                         deg_left = sum(cube.dimension for cube in left) % 2
                         sign *= (-1) ** (deg_left * self.degree)
                     items_to_dist = [summand.items() for summand in to_dist]

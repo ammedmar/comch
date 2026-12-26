@@ -1,6 +1,7 @@
 import unittest
 from itertools import combinations
 
+from comch.cubical import CubicalElement
 from comch.simplicial import SimplicialElement
 from comch.steenrod import Steenrod
 from comch.surjection import Surjection, SurjectionElement
@@ -13,6 +14,34 @@ class TestSteenrod(unittest.TestCase):
             ((0, 2, 3), (0, 1, 2)): 1,
             ((0, 1, 3), (1, 2, 3)): 1,
         }, torsion=2)
+        self.assertEqual(x, y)
+
+    def test_chain_operations_identity(self):
+        # P_0 is the identity on the fundamental classes of the quotients of
+        # the standard simplex and of the standard cube by their boundaries.
+        # The coefficient is the Koszul sign (-1)^{n p(p-1)/2} of evaluating
+        # the p-th tensor power of a cochain of degree n on that of a chain
+        for shape in ('simplex', 'cube'):
+            for convention in ('Berger-Fresse', 'McClure-Smith'):
+                for p, n in ((2, 1), (2, 2), (3, 1), (3, 2), (3, 3)):
+                    x = Steenrod.chain_operations(
+                        p, 0, -n, shape=shape, convention=convention)
+                    top = tuple(range(n + 1)) if shape == 'simplex' \
+                        else (2,) * n
+                    sign = (-1) ** (n * p * (p - 1) // 2)
+                    with self.subTest(shape=shape, convention=convention,
+                                      p=p, n=n):
+                        self.assertEqual(x[(top,) * p], sign % p)
+
+    def test_chain_operations_cubical_bockstein(self):
+        # Example 31 of [KMM]: beta P_0 on classes of degree 1 for p = 3
+        x = Steenrod.chain_operations(3, 0, -1, bockstein=True, shape='cube')
+        y = CubicalElement({
+            ((2, 1), (2, 0), (1, 2)): -1,
+            ((0, 2), (2, 0), (1, 2)): -1,
+            ((2, 1), (0, 2), (2, 1)): 1,
+            ((0, 2), (0, 2), (2, 1)): 1,
+        }, torsion=3)
         self.assertEqual(x, y)
 
     def test_cartan_coboundaries(self):

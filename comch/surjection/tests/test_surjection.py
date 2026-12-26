@@ -1,5 +1,5 @@
 import unittest
-from itertools import permutations, product
+from itertools import combinations, permutations, product
 from math import comb
 
 from comch.barratt_eccles import BarrattEccles
@@ -7,7 +7,7 @@ from comch.surjection import Surjection, SurjectionElement
 from comch.symmetric import (
     SymmetricGroupElement, SymmetricRing, SymmetricRingElement)
 from comch.simplicial import SimplicialElement, Simplicial
-from comch.cubical import Cubical
+from comch.cubical import Cubical, CubicalElement
 
 
 class TestSurjectionElement(unittest.TestCase):
@@ -227,6 +227,76 @@ class TestSurjectionElement(unittest.TestCase):
         d_sy = s(y, 2).boundary()
         sdy = s(y.boundary(), 2)
         self.assertEqual(d_sy - ((-1) ** s.degree) * sdy, ds_y)
+
+    def test_call_cubical_chain_map(self):
+        # (du)(x) = d(u(x)) - (-1)^{|u|} u(dx)
+        def check(u, x, coord=1):
+            sign = (-1) ** u.degree
+            self.assertEqual(
+                u.boundary()(x, coord),
+                u(x, coord).boundary() - sign * u(x.boundary(), coord))
+
+        # largest dimension of the cubes over Z for each arity and degree;
+        # over Z/3 only the interval is used
+        cases = {(2, 0): 3, (2, 1): 3, (2, 2): 3, (2, 3): 3, (2, 4): 2,
+                 (3, 0): 2, (3, 1): 2, (3, 2): 2, (3, 3): 1, (4, 1): 1}
+        for convention in ('Berger-Fresse', 'McClure-Smith'):
+            for torsion in (0, 3):
+                for (arity, degree), n in cases.items():
+                    for k in Surjection.basis(arity, degree):
+                        u = SurjectionElement({k: 1}, torsion=torsion,
+                                              convention=convention)
+                        with self.subTest(convention=convention,
+                                          torsion=torsion, surjection=k):
+                            for m in range(1, (1 if torsion else n) + 1):
+                                check(u, Cubical.standard_element(
+                                    m, torsion=torsion))
+
+            # on a factor other than the first
+            x = CubicalElement({((2, 0), (2, 2), (1, 2)): 1})
+            for k in ((1, 2, 1), (1, 2, 1, 3), (2, 1, 3, 1, 2)):
+                u = SurjectionElement({k: 1}, convention=convention)
+                for coord in (2, 3):
+                    with self.subTest(convention=convention, surjection=k,
+                                      coord=coord):
+                        check(u, x, coord)
+
+    def test_call_cubical_equivariance(self):
+        # (sigma u)(x) = sigma u(x)
+        x = Cubical.standard_element(2)
+        for convention in ('Berger-Fresse', 'McClure-Smith'):
+            for arity, degree in ((2, 1), (2, 2), (2, 3), (3, 1), (3, 2)):
+                for k in Surjection.basis(arity, degree):
+                    u = SurjectionElement({k: 1}, convention=convention)
+                    ux = u(x)
+                    if not ux:
+                        continue
+                    for p in permutations(range(1, arity + 1)):
+                        sigma = SymmetricRingElement({p: 1})
+                        with self.subTest(convention=convention,
+                                          surjection=k, sigma=p):
+                            self.assertEqual((sigma * u)(x), sigma * ux)
+
+    def test_call_cubical_iterated_diagonal(self):
+        # (1, 2, ..., r) acts as the (r-1)-fold Serre diagonal
+        x = Cubical.standard_element(2)
+        for convention in ('Berger-Fresse', 'McClure-Smith'):
+            for r in (2, 3, 4):
+                u = SurjectionElement({tuple(range(1, r + 1)): 1},
+                                      convention=convention)
+                self.assertEqual(u(x), x.iterated_diagonal(r - 1))
+
+    def test_call_cubical_conventions(self):
+        # the two actions differ by the parity of the number of pairs of
+        # caesuras whose order by position and by value disagree
+        x = Cubical.standard_element(2)
+        for k in Surjection.basis(3, 2):
+            values = [i for idx, i in enumerate(k) if i in k[idx + 1:]]
+            inverted = sum(1 for i, j in combinations(values, 2) if i > j)
+            bf = SurjectionElement({k: 1}, convention='Berger-Fresse')
+            ms = SurjectionElement({k: 1}, convention='McClure-Smith')
+            with self.subTest(surjection=k):
+                self.assertEqual(bf(x), (-1) ** inverted * ms(x))
 
     def test_compose_bf(self):
         i = 3

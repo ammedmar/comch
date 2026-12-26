@@ -14,6 +14,10 @@ All notable changes to ComCH are documented in this file.
 - `SurjectionElement.suspension` now returns zero on basis elements
   `(u(1),...,u(r+d))` of arity `r` for which `(u(r),...,u(r+d))` does not
   contain all of `1,...,r`. Some of these had nonzero values in 0.2.0.
+- The action of surjections on cubical chains now has the correct signs in both
+  conventions. In 0.1.5 and 0.2.0 it was not a chain map in general, except
+  modulo 2, and representatives of odd-prime Steenrod operations on cubes could
+  have the wrong sign.
 
 ## 0.2.0
 

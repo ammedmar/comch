@@ -1,5 +1,5 @@
 import unittest
-from comch.simplicial import SimplicialElement
+from comch.simplicial import Simplex, SimplicialElement
 from comch.symmetric import SymmetricRing
 
 
@@ -37,6 +37,20 @@ class TestBarrattEcclesElement(unittest.TestCase):
                 self.assertEqual(y, zero)
                 self.assertEqual(vars(y), vars(zero))
                 self.assertIsNot(y, zero)
+
+
+class TestSimplex(unittest.TestCase):
+    def test_simplicial_operators(self):
+        # the four operators return simplices, so they can be iterated
+        x = Simplex((1, 3, 4, 5))
+        for y, expected in ((x.face(2), (1, 3, 5)),
+                            (x.degeneracy(2), (1, 3, 4, 4, 5)),
+                            (x.coface(2), (1, 4, 5, 6)),
+                            (x.codegeneracy(2), (1, 2, 3, 4))):
+            self.assertIsInstance(y, Simplex)
+            self.assertEqual(y, expected)
+        for i in range(6):
+            self.assertEqual(x.coface(i).codegeneracy(i), x)
 
 
 if __name__ == '__main__':

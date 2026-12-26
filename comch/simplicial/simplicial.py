@@ -108,7 +108,7 @@ class Simplex(tuple):
         def d_i(i, j):
             return j + 1 if j >= i else j
 
-        return tuple(d_i(i, j) for j in self)
+        return Simplex(d_i(i, j) for j in self)
 
     def codegeneracy(self, i):
         """The i-th codegeneracy of *self*.
@@ -131,7 +131,7 @@ class Simplex(tuple):
         def s_i(i, j):
             return j - 1 if j > i else j
 
-        return tuple(s_i(i, j) for j in self)
+        return Simplex(s_i(i, j) for j in self)
 
     def is_degenerate(self):
         """Returns ``True`` if *self* is degenerate and ``False`` if not.

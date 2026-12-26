@@ -2,7 +2,7 @@
 
 All notable changes to ComCH are documented in this file.
 
-## Unreleased
+## 0.3.0
 
 ### Added
 

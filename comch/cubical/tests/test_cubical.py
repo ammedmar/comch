@@ -40,6 +40,21 @@ class TestBarrattEcclesElement(unittest.TestCase):
         left = c.join().boundary() + da_b.join() + (-1) ** b.degree * a_db.join()
         self.assertEqual(left, - a)
 
+    def test_negative_dimension(self):
+        # there are no cubes of negative dimension
+        for n in (-1, -2):
+            for torsion in (0, 3):
+                x = Cubical.standard_element(n, 2, torsion=torsion)
+                self.assertEqual(x, CubicalElement(torsion=torsion))
+                self.assertEqual(x.torsion, torsion)
+            self.assertEqual(list(Cubical.basis(n)), [])
+
+        # the 0-cube is not zero
+        self.assertEqual(Cubical.standard_element(0),
+                         CubicalElement({((),): 1}))
+        self.assertEqual(list(Cubical.basis(0)),
+                         [CubicalElement({((),): 1})])
+
     def test_cartan_serre_map(self):
         d = 6
         chain_map = True

@@ -33,6 +33,15 @@ class TestSteenrod(unittest.TestCase):
                                       p=p, n=n):
                         self.assertEqual(x[(top,) * p], sign % p)
 
+    def test_chain_operations_negative_dimension(self):
+        # the operation lands in the cochains of negative degree
+        for shape in ('simplex', 'cube'):
+            for p, s, q in ((2, 1, 1), (2, 1, 0), (3, 1, 0), (3, 1, 2)):
+                with self.subTest(shape=shape, p=p, s=s, q=q):
+                    x = Steenrod.chain_operations(p, s, q, shape=shape)
+                    self.assertFalse(x)
+                    self.assertEqual(x.torsion, p)
+
     def test_chain_operations_cubical_bockstein(self):
         # Example 31 of [KMM]: beta P_0 on classes of degree 1 for p = 3
         x = Steenrod.chain_operations(3, 0, -1, bockstein=True, shape='cube')

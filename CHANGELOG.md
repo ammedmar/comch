@@ -35,6 +35,10 @@ All notable changes to ComCH are documented in this file.
 - Powers of `SymmetricRingElement` are now iterated products in the group ring.
   Cross terms were missing and coefficients were not raised to the power.
   Negative powers now raise a `ValueError`.
+- `Cubical.standard_element(n)` is now zero for negative `n`, as for simplices,
+  and `Cubical.basis(n)` is empty. The first was the 0-cube, so
+  `Steenrod.chain_operations` with `shape='cube'` could be nonzero in negative
+  dimensions, and the second raised a `ValueError`.
 - Products of `SymmetricRingElement` can now act on Barratt-Eccles elements.
   Their basis elements were plain tuples, which raised an error.
 - Results of operations no longer share `torsion`, `convention` and other

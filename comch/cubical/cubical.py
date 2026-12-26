@@ -589,6 +589,8 @@ class Cubical:
     def standard_element(n, times=1, torsion=None):
         r"""The chain represented by the cube :math:`[0,1]^{n}`.
 
+        It is zero if :math:`n` is negative, as for simplices.
+
         PARAMETERS
         ----------
         n : :class:`int`
@@ -604,13 +606,20 @@ class Cubical:
         --------
         >>> print(Cubical.standard_element(3, 2))
         ((2,2,2),(2,2,2))
+        >>> print(Cubical.standard_element(-1))
+        0
+
         """
+        if n < 0:
+            return CubicalElement(torsion=torsion)
         key = ((2,) * n,) * times
         return CubicalElement({key: 1}, torsion=torsion)
 
     @staticmethod
     def basis(n, torsion=None):
         r"""Iterator of all basis elements in the chain complex of an n-cube.
+
+        There are none if :math:`n` is negative, as for simplices.
 
         PARAMETERS
         ----------
@@ -627,5 +636,7 @@ class Cubical:
         ['((0,),)', '((1,),)', '((2,),)']
 
         """
+        if n < 0:
+            return
         for b in product({0, 1, 2}, repeat=n):
             yield CubicalElement({(b,): 1}, torsion=torsion)

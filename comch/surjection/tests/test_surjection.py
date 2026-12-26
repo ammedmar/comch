@@ -259,6 +259,20 @@ class TestSurjectionElement(unittest.TestCase):
         self.assertEqual(suspension((1, 3, 2, 1, 2, 3)), {(2, 1, 2, 3): -1})
         self.assertEqual(suspension((2, 3, 1, 3, 2)), {(1, 3, 2): 1})
 
+    def test_suspension_torsion(self):
+        data = {(1, 3, 2, 1, 2, 3): 1, (3, 1, 2, 1, 2, 3): 1,
+                (2, 3, 1, 2, 3, 1): 2, (3, 2, 1, 2, 3, 1): 1,
+                (2, 1, 3, 1, 2, 3): 1, (3, 1, 2, 3, 1, 2): 3}
+        expected = {0: {(1, 2, 3, 1): 1, (3, 1, 2, 3): -1, (2, 3, 1, 2): 3},
+                    2: {(1, 2, 3, 1): 1, (3, 1, 2, 3): 1, (2, 3, 1, 2): 1},
+                    3: {(1, 2, 3, 1): 1, (3, 1, 2, 3): 2}}
+        for torsion, value in expected.items():
+            x = SurjectionElement(data, torsion=torsion,
+                                  convention='Berger-Fresse')
+            with self.subTest(torsion=torsion):
+                self.assertEqual(x.suspension(), value)
+                self.assertEqual(x.suspension().torsion, x.torsion)
+
     def test_suspension_chain_map(self):
         for arity, degree in product(range(2, 5), range(1, 5)):
             sign = (-1) ** (arity - 1)

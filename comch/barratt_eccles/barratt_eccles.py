@@ -403,8 +403,9 @@ class BarrattEcclesElement(FreeModuleElement):
             (\sigma_{r-1}, \dots, \sigma_d)
 
         otherwise. This is the cap product with the cochain
-        :math:`\epsilon_r` in 3.2.9 of [BF]. It is compatible, via the table
-        reduction morphism, with the suspension of the surjection operad.
+        :math:`\epsilon_r` defined in 3.2.3 of [BF]; see 3.2.9 in [BF]. It is
+        compatible, via the table reduction morphism, with the suspension of
+        the surjection operad.
 
         Denoting this map by :math:`S`, for :math:`x` of arity :math:`r`,
         :math:`y` of arity :math:`s` and :math:`\pi \in \mathrm S_r` we have
@@ -418,6 +419,12 @@ class BarrattEcclesElement(FreeModuleElement):
             \end{aligned}
 
         where :math:`|x|` is the degree of :math:`x`.
+
+        With the signs of 3.2.8 in [BF] for the operadic suspension, the last
+        identity says that :math:`S` preserves compositions only up to
+        :math:`(-1)^{(r-1)(s-1)}`. The morphism of operads is
+        :math:`(-1)^{r(r-1)/2} S` in arity :math:`r`, where the additional sign
+        is the one in 3.2.4 of [BF].
 
         RETURNS
         _______

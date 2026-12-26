@@ -77,6 +77,22 @@ class TestBarrattEcclesElement(unittest.TestCase):
         with self.assertRaises(TypeError):
             x.suspension()
 
+    def test_suspension_torsion(self):
+        a, b, c = (1, 2, 3), (2, 1, 3), (3, 1, 2)
+        # the first values are (1,2,3), (2,1,3), (2,1,3) and (1,3,2)
+        data = {(a, b, c): 1, (b, a, c): 2, ((2, 3, 1), a, c): 1,
+                (a, c, b): 3}
+        expected = {0: {(c,): -2, (b,): -3},
+                    2: {(b,): 1},
+                    3: {(c,): 1}}
+        for torsion, value in expected.items():
+            x = BarrattEcclesElement(data, torsion=torsion)
+            with self.subTest(torsion=torsion):
+                self.assertEqual(x.suspension(), value)
+                self.assertEqual(x.suspension().torsion, x.torsion)
+                self.assertEqual(x.table_reduction().suspension(),
+                                 x.suspension().table_reduction())
+
     def test_suspension_morphism(self):
         # chain map, equivariant up to the signature, and compatible with
         # table reduction

@@ -724,6 +724,9 @@ class SurjectionElement(FreeModuleElement):
         contain all of :math:`1,\dots,r`, since non-surjective sequences
         represent :math:`0`. See 3.2.10 in [BF].
 
+        This method and the signs below are for the Berger-Fresse convention.
+        It is not implemented for the McClure-Smith convention.
+
         Denoting this map by :math:`S`, for :math:`x` of arity :math:`r`,
         :math:`y` of arity :math:`s` and :math:`\pi \in \mathrm S_r` we have
 
@@ -736,6 +739,12 @@ class SurjectionElement(FreeModuleElement):
             \end{aligned}
 
         where :math:`|x|` is the degree of :math:`x`.
+
+        With the signs of 3.2.8 in [BF] for the operadic suspension, the last
+        identity says that :math:`S` preserves compositions only up to
+        :math:`(-1)^{(r-1)(s-1)}`. The morphism of operads is
+        :math:`(-1)^{r(r-1)/2} S` in arity :math:`r`, where the additional sign
+        is the one in 3.2.4 of [BF].
 
         RETURNS
         _______

@@ -51,6 +51,9 @@ All notable changes to ComCH are documented in this file.
   basis elements and not `None`. The values are unchanged.
 - Unary plus now returns a copy of the element. Terms with negative coefficients
   were dropped, and the result was not an element of the same class.
+- The operators `|` and `&` now raise a `TypeError` for all classes of elements.
+  They gave the entrywise maximum and minimum, which have no meaning in a free
+  module, and dropped terms with negative coefficients.
 
 ## 0.2.0
 

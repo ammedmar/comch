@@ -237,6 +237,20 @@ class FreeModuleElement(Counter):
         """
         return self.copy()
 
+    def _undefined(self, other):
+        """Raises a ``TypeError``.
+
+        The operators ``|`` and ``&`` that :class:`collections.Counter`
+        defines are the entrywise maximum and minimum of multiplicities. They
+        have no meaning for elements in a free module.
+
+        """
+        raise TypeError('the operators | and & are not defined for elements '
+                        'in a free module')
+
+    __or__ = __ror__ = __ior__ = _undefined
+    __and__ = __rand__ = __iand__ = _undefined
+
     def __iadd__(self, other):
         """In place addition: *self* = *self* + *other*.
 

@@ -1,6 +1,8 @@
 import copy
+import operator
 import pickle
 import unittest
+from collections import Counter
 from unittest import mock
 
 from comch.barratt_eccles import BarrattEccles, BarrattEcclesElement
@@ -57,6 +59,21 @@ class TestModule(unittest.TestCase):
                     self.assertEqual(vars(y), vars(x))
                     self.assertIsNot(y, x)
                     self.assertEqual(y, -(-x))
+
+    def test_set_operators(self):
+        # the operators | and & of Counter are not defined in a free module
+        surjection = SurjectionElement({(1, 2, 1): -1})
+        for x, y in ((self.x, self.y), (self.y, self.x),
+                     (self.x, dict(self.y)), (dict(self.x), self.y),
+                     (Counter(self.x), self.y), (self.x, Counter(self.y)),
+                     (surjection, surjection), (self.x, surjection)):
+            names = ['or_', 'and_']
+            if isinstance(x, FreeModuleElement):
+                names += ['ior', 'iand']
+            for name in names:
+                with self.subTest(x=x, y=y, operator=name):
+                    with self.assertRaisesRegex(TypeError, 'not defined'):
+                        getattr(operator, name)(x, y)
 
     def test_iadd(self):
         self.x += self.y

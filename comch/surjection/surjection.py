@@ -724,6 +724,19 @@ class SurjectionElement(FreeModuleElement):
         contain all of :math:`1,\dots,r`, since non-surjective sequences
         represent :math:`0`. See 3.2.10 in [BF].
 
+        Denoting this map by :math:`S`, for :math:`x` of arity :math:`r`,
+        :math:`y` of arity :math:`s` and :math:`\pi \in \mathrm S_r` we have
+
+        .. math::
+            \begin{aligned}
+            S(\partial x) &= (-1)^{r-1} \, \partial S(x), \\
+            S(\pi x) &= sgn(\pi) \, \pi S(x), \\
+            S(x \circ_i y) &=
+            (-1)^{(s-1)(|x|+i-1)} \, S(x) \circ_i S(y),
+            \end{aligned}
+
+        where :math:`|x|` is the degree of :math:`x`.
+
         RETURNS
         _______
         :class:`comch.surjection.SurjectionElement`

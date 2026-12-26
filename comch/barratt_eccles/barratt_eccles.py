@@ -390,7 +390,62 @@ class BarrattEcclesElement(FreeModuleElement):
         return answer
 
     def suspension(self):
-        raise NotImplementedError
+        r"""Image of *self* in the suspension of the Barratt-Eccles operad.
+
+        Given a basis element :math:`(\sigma_0, \dots, \sigma_d)` in arity
+        :math:`r` and degree :math:`d` the suspension is in degree
+        :math:`d-r+1` and is :math:`0` if
+        :math:`(\sigma_0(1), \dots, \sigma_{r-1}(1))` is not a permutation, in
+        particular if :math:`d < r-1`, and
+
+        .. math::
+            sgn(\sigma_0(1), \dots, \sigma_{r-1}(1))
+            (\sigma_{r-1}, \dots, \sigma_d)
+
+        otherwise. This is the cap product with the cochain
+        :math:`\epsilon_r` in 3.2.9 of [BF]. It is compatible, via the table
+        reduction morphism, with the suspension of the surjection operad.
+
+        Denoting this map by :math:`S`, for :math:`x` of arity :math:`r`,
+        :math:`y` of arity :math:`s` and :math:`\pi \in \mathrm S_r` we have
+
+        .. math::
+            \begin{aligned}
+            S(\partial x) &= (-1)^{r-1} \, \partial S(x), \\
+            S(\pi x) &= sgn(\pi) \, \pi S(x), \\
+            S(x \circ_i y) &=
+            (-1)^{(s-1)(|x|+i-1)} \, S(x) \circ_i S(y),
+            \end{aligned}
+
+        where :math:`|x|` is the degree of :math:`x`.
+
+        RETURNS
+        _______
+        :class:`comch.barratt_eccles.BarrattEcclesElement`
+            The image of *self* in the suspension of the operad.
+
+        EXAMPLE
+        -------
+        >>> x = BarrattEcclesElement({((2,1), (1,2), (2,1)): 1})
+        >>> print(x.suspension())
+        - ((1,2),(2,1))
+
+        SEE ALSO
+        --------
+        :meth:`comch.surjection.SurjectionElement.suspension`
+
+        """
+        if not self:
+            return self
+        if self.arity is None or self.degree is None:
+            raise TypeError('defined for homogeneous elements only')
+        r = self.arity
+        answer = self.zero()
+        for k, v in self.items():
+            first_values = SymmetricGroupElement(pi[0] for pi in k[:r])
+            if len(set(first_values)) == r:
+                answer += self.create({k[r - 1:]: v * first_values.sign})
+        return answer
 
     def table_reduction(self):
         r"""Table reduction of *self*.

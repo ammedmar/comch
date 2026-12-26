@@ -2,6 +2,19 @@
 
 All notable changes to ComCH are documented in this file.
 
+## Unreleased
+
+### Added
+
+- `BarrattEcclesElement.suspension`, compatible with the suspension of
+  surjections via table reduction.
+
+### Fixed
+
+- `SurjectionElement.suspension` now returns zero on basis elements
+  `(u(1),...,u(r+d))` of arity `r` for which `(u(r),...,u(r+d))` does not
+  contain all of `1,...,r`. Some of these had nonzero values in 0.2.0.
+
 ## 0.2.0
 
 ### Added

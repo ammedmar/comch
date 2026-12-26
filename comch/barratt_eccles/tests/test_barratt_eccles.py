@@ -1,4 +1,5 @@
 import unittest
+from itertools import permutations, product
 from math import comb
 
 from comch.barratt_eccles import BarrattEccles, BarrattEcclesElement
@@ -6,6 +7,13 @@ from comch.cubical import Cubical
 from comch.simplicial import Simplicial, SimplicialElement
 from comch.symmetric import (
     SymmetricGroupElement, SymmetricRing, SymmetricRingElement)
+
+
+def basis(arity, degree):
+    """Nondegenerate basis elements of the given arity and degree."""
+    group = list(permutations(range(1, arity + 1)))
+    return [k for k in product(group, repeat=degree + 1)
+            if all(a != b for a, b in zip(k, k[1:]))]
 
 
 class TestBarrattEcclesElement(unittest.TestCase):
@@ -46,6 +54,71 @@ class TestBarrattEcclesElement(unittest.TestCase):
         dx_y = x.boundary().compose(y, i)
         x_dy = x.compose(y.boundary(), i)
         self.assertEqual(d_xy, dx_y + (-1)**(x.degree) * x_dy)
+
+    def test_suspension(self):
+        def suspension(k):
+            return BarrattEcclesElement({k: 1}).suspension()
+
+        # the first values do not form a permutation
+        self.assertFalse(suspension(((1, 2, 3), (1, 3, 2), (2, 1, 3))))
+        # the degree is less than the arity minus one
+        self.assertFalse(suspension(((1, 2),)))
+        self.assertFalse(suspension(((1, 2, 3), (2, 1, 3))))
+        # nonzero values
+        self.assertEqual(suspension(((1, 2), (2, 1))), {((2, 1),): 1})
+        self.assertEqual(suspension(((2, 1), (1, 2), (2, 1))),
+                         {((1, 2), (2, 1)): -1})
+        self.assertEqual(
+            suspension(((1, 2, 3), (3, 1, 2), (2, 1, 3), (1, 2, 3))),
+            {((2, 1, 3), (1, 2, 3)): -1})
+
+        # only defined for homogeneous elements
+        x = BarrattEcclesElement({((1, 2),): 1, ((1, 2), (2, 1)): 1})
+        with self.assertRaises(TypeError):
+            x.suspension()
+
+    def test_suspension_morphism(self):
+        # chain map, equivariant up to the signature, and compatible with
+        # table reduction
+        for arity, degree in ((2, 1), (2, 2), (2, 3), (3, 1), (3, 2), (3, 3)):
+            chain_sign = (-1) ** (arity - 1)
+            for k in basis(arity, degree):
+                x = BarrattEcclesElement({k: 1})
+                sx = x.suspension()
+                with self.subTest(x=k):
+                    self.assertEqual(x.boundary().suspension(),
+                                     chain_sign * sx.boundary())
+                    self.assertEqual(x.table_reduction().suspension(),
+                                     sx.table_reduction())
+                    for p in permutations(range(1, arity + 1)):
+                        rho = SymmetricRingElement({p: 1})
+                        sign = SymmetricGroupElement(p).sign
+                        expected = sign * (rho * sx) if sx else sx
+                        self.assertEqual((rho * x).suspension(), expected)
+
+    def test_suspension_compose(self):
+        # x o_i y is sent to (-1)^((s-1)(|x|+i-1)) times the composition of
+        # the images, where s is the arity of y
+        nonzero_signs = set()
+        for (r, dx), (s, dy) in product(((2, 1), (2, 2), (3, 2)), repeat=2):
+            # up to the actions, the initial permutation of y is the identity
+            for k1, k2 in product(basis(r, dx), basis(s, dy)):
+                if k2[0] != tuple(range(1, s + 1)):
+                    continue
+                x = BarrattEcclesElement({k1: 1})
+                y = BarrattEcclesElement({k2: 1})
+                sx, sy = x.suspension(), y.suspension()
+                for i in range(1, r + 1):
+                    sign = (-1) ** ((s - 1) * (dx + i - 1))
+                    expected = x.zero()
+                    if sx and sy:
+                        expected = sign * sx.compose(sy, i)
+                    if expected:
+                        nonzero_signs.add(sign)
+                    with self.subTest(x=k1, y=k2, position=i):
+                        self.assertEqual(
+                            x.compose(y, i).suspension(), expected)
+        self.assertEqual(nonzero_signs, {1, -1})
 
     def test_table_reduction(self):
         # chain map

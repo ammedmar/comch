@@ -240,8 +240,9 @@ class BarrattEcclesElement(FreeModuleElement):
         ----------
         other : :class:`int` or :class:`comch.symmetric.SymmetricRingElement`.
             The element to left act on *self* with.
-            Unless one of them is zero, both must be homogeneous of the same
-            arity; otherwise a ``TypeError`` is raised.
+            If it is a symmetric ring element, then, unless one of them is
+            zero, both must be of the same homogeneous arity, with no
+            condition on the degree; otherwise a ``TypeError`` is raised.
 
         RETURNS
         _______
@@ -551,7 +552,7 @@ class BarrattEcclesElement(FreeModuleElement):
 
         .. math::
             \Delta (\sigma_0, \dots, \sigma_n) =
-            \sum_{i=1}^n (\sigma_0, \dots, \sigma_i) \otimes
+            \sum_{i=0}^n (\sigma_0, \dots, \sigma_i) \otimes
             (\sigma_i, \dots, \sigma_n).
 
         It defines a Hopf structure on the Barratt-Eccles operad.

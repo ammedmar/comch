@@ -1,5 +1,5 @@
 import unittest
-from comch.cubical import CubicalElement, Cubical
+from comch.cubical import Cube, CubicalElement, Cubical
 from comch.symmetric import SymmetricRing
 
 
@@ -17,6 +17,18 @@ class TestBarrattEcclesElement(unittest.TestCase):
 
     def test_boundary(self):
         self.assertEqual(self.x.boundary().boundary(), self.x.zero())
+
+    def test_face(self):
+        # the face 0 replaces the interval by 1, and the face 1 by 0
+        x = Cube((1, 2, 0, 2))
+        self.assertEqual(x.face(0, 0), (1, 1, 0, 2))
+        self.assertEqual(x.face(0, 1), (1, 0, 0, 2))
+        self.assertEqual(x.face(1, 0), (1, 2, 0, 1))
+        self.assertEqual(x.face(1, 1), (1, 2, 0, 0))
+        boundary = CubicalElement({
+            (x.face(i, epsilon),): (-1) ** (i + epsilon)
+            for i in range(2) for epsilon in (0, 1)})
+        self.assertEqual(CubicalElement({(x,): 1}).boundary(), boundary)
 
     def test_rmul(self):
         rho = SymmetricRing.rotation_element(2)

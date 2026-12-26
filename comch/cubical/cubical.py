@@ -75,7 +75,20 @@ class Cube(tuple):
     def face(self, i, epsilon):
         r"""The i-th :math:`\epsilon` face of *self*.
 
-        Obtained by replacing the i-th entry of *self* by :math:`\epsilon`.
+        Obtained by replacing the i-th interval of *self*, counting from 0,
+        by the endpoint :math:`1-\epsilon`. As for simplices, the face with
+        :math:`\epsilon = 0` omits the initial vertex. With this convention
+        the boundary of a cube of dimension :math:`n` is
+
+        .. math::
+            \sum_{i=0}^{n-1} (-1)^{i}(d^0_i - d^1_i).
+
+        PARAMETERS
+        ----------
+        i : :class:`int`
+            The position, among the intervals of *self*, of the one replaced.
+        epsilon : :class:`int`, 0 or 1
+            The face considered.
 
         RETURNS
         -------
@@ -86,6 +99,8 @@ class Cube(tuple):
         -------
         >>> Cube((1,2,0,2)).face(1, 0)
         (1, 2, 0, 1)
+        >>> Cube((1,2,0,2)).face(1, 1)
+        (1, 2, 0, 0)
 
         """
         idx = self.intervals[i]
@@ -123,7 +138,7 @@ class CubicalElement(FreeModuleElement):
     r"""Elements in an iterated tensor product of the chains on the
     infinite cube.
 
-    The chains on the infinite cube :math:`C = C_\bullet(\Delta^\infty; R)`
+    The chains on the infinite cube :math:`C = C_\bullet(\mathbb I^\infty; R)`
     is the differential graded module :math:`C` with degree-:math:`n` part
     :math:`C_n` freely generated as an :math:`R`-module by cubes of
     dimension :math:`n`, and differential on these given by the sum of its
@@ -315,8 +330,9 @@ class CubicalElement(FreeModuleElement):
         ----------
         other : :class:`int` or :class:`comch.symmetric.SymmetricElement`.
             The symmetric ring element left acting on *self*.
-            Unless one of them is zero, both must be homogeneous of the same
-            arity; otherwise a ``TypeError`` is raised.
+            If it is a symmetric ring element, then, unless one of them is
+            zero, both must be of the same homogeneous arity, with no
+            condition on the degree; otherwise a ``TypeError`` is raised.
 
         RETURNS
         _______

@@ -323,8 +323,9 @@ class SurjectionElement(FreeModuleElement):
         ----------
         other : :class:`int` or :class:`comch.symmetric.SymmetricRingElement`.
             The element to left act on *self* with.
-            Unless one of them is zero, both must be homogeneous of the same
-            arity; otherwise a ``TypeError`` is raised.
+            If it is a symmetric ring element, then, unless one of them is
+            zero, both must be of the same homogeneous arity, with no
+            condition on the degree; otherwise a ``TypeError`` is raised.
 
         RETURNS
         _______

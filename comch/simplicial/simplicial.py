@@ -209,8 +209,11 @@ class SimplicialElement(FreeModuleElement):
         The integer :math:`n` of the ring :math:`\mathbb Z/n \mathbb Z`;
         :math:`n = 0` means :math:`\mathbb Z`, and negative values are
         normalized to their absolute value.
-    dimension : :class:`int` non-negative
-        NOT SURE IF NEEDED.
+    dimension : :class:`int` or ``None``
+        The largest vertex in the data used to create *self*, unless a
+        nonzero value was given, or ``None`` without data nor value. It is
+        informative only: operations neither use it nor update it, so it may
+        be incorrect for their results.
 
     """
 
@@ -225,8 +228,9 @@ class SimplicialElement(FreeModuleElement):
             pairs. Each basis_element must create a :class:`tuple` of
             :class:`comch.simplicial.Simplex` and `coefficient` must be an
             :class:`int`.
-        dimension : :class:`int`
-            NOT SURE IF NEEDED.
+        dimension : :class:`int` or ``None``, default ``None``
+            The value of the attribute *dimension*. If ``None`` or 0, uses
+            the largest vertex in *data*, if any.
         torsion : :class:`int` or ``None``, default ``None``
             The integer :math:`n` of the ring :math:`\mathbb Z/n \mathbb Z`;
             :math:`n = 0` means :math:`\mathbb Z`, and negative values are
@@ -374,8 +378,9 @@ class SimplicialElement(FreeModuleElement):
         ----------
         other : :class:`int` or :class:`comch.symmetric.SymmetricElement`.
             The symmetric ring element left acting on *self*.
-            Unless one of them is zero, both must be homogeneous of the same
-            arity; otherwise a ``TypeError`` is raised.
+            If it is a symmetric ring element, then, unless one of them is
+            zero, both must be of the same homogeneous arity, with no
+            condition on the degree; otherwise a ``TypeError`` is raised.
 
         RETURNS
         _______

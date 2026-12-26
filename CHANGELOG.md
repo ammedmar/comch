@@ -63,7 +63,8 @@ All notable changes to ComCH are documented in this file.
   chains now raises a `TypeError` if both elements are of mixed arity. Some
   returned wrong values.
 - The action of a `SymmetricRingElement` is now zero if either factor is zero,
-  for all classes of elements. It raised a `TypeError`.
+  for all classes of elements. It raised a `TypeError` if the other factor was
+  nonzero and of homogeneous arity.
 - Products of a `SymmetricRingElement` and a `SymmetricGroupElement`, in either
   order, are now defined. They raised a `TypeError`.
 - The composition of Barratt-Eccles elements is now zero if either is zero, and
@@ -78,6 +79,10 @@ All notable changes to ComCH are documented in this file.
 - The documentation of `complexity`, for Barratt-Eccles and surjection elements,
   now describes its value on non-homogeneous elements, which is the maximum over
   basis elements and not `None`. The values are unchanged.
+- The documentation of `Cube.face`, `BarrattEcclesElement.diagonal` and the
+  attribute `dimension` of `SimplicialElement` now describes what they compute,
+  and that of `Steenrod.chain_operations` states the sign with which a tensor
+  power of a cochain is evaluated. The values are unchanged.
 - Unary plus now returns a copy of the element. Terms with negative coefficients
   were dropped, and the result was not an element of the same class.
 - The operators `|` and `&` now raise a `TypeError` for all classes of elements.

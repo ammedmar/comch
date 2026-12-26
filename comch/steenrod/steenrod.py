@@ -86,6 +86,21 @@ class Steenrod:
 
            P_s[\alpha] = [\alpha^{\otimes p} \mathbb P_s(-)].
 
+        The tensor power is evaluated with the Koszul sign: if
+        :math:`\alpha` is a cochain on chains of degree :math:`n`, that is,
+        of degree :math:`q = -n`, then
+
+        .. math::
+
+           \alpha^{\otimes p}(c_1 \otimes \cdots \otimes c_p) =
+           (-1)^{n p(p-1)/2} \alpha(c_1) \cdots \alpha(c_p).
+
+        For odd :math:`p` this sign is :math:`-1` exactly when
+        :math:`p \equiv 3` mod :math:`4` and :math:`n` is odd. In that case
+        it is needed for :math:`P_0` to be the identity on the fundamental
+        classes of :math:`\Delta^n/\partial\Delta^n` and
+        :math:`I^n/\partial I^n`.
+
         Since :math:`\alpha` can be assumed homogeneous, the output is
         filtered to the homogeneous summands.
 

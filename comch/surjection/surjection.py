@@ -120,9 +120,9 @@ class SurjectionElement(FreeModuleElement):
     def __eq__(self, other):
         """Equality: *self* == *other*.
 
-        Elements over different rings or with different sign conventions are
-        different, also if both are zero. The comparison with a :class:`dict`
-        only involves the coefficients.
+        Elements of different classes, over different rings or with different
+        sign conventions are different, also if both are zero. The comparison
+        with a :class:`dict` only involves the coefficients.
 
         """
         if isinstance(other, SurjectionElement):

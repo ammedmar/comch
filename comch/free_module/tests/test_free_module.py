@@ -62,6 +62,22 @@ class TestModule(unittest.TestCase):
             check(bf, bf.copy(), True)
             check(ms, ms.copy(), True)
 
+    def test_eq_mixed_classes(self):
+        # elements of different classes are different, also if both are zero
+        # or one class is a subclass of the other
+        class Subclass(SurjectionElement):
+            pass
+
+        classes = (FreeModuleElement, SymmetricRingElement, SurjectionElement,
+                   Subclass)
+        for d in ({(1, 2): 1}, {}):
+            for a, b in product(classes, repeat=2):
+                with self.subTest(a=a.__name__, b=b.__name__, data=d):
+                    x, y = a(d, torsion=3), b(d, torsion=3)
+                    self.assertIs(x == y, a is b)
+                    self.assertIs(x != y, a is not b)
+                    self.assertEqual(len({x, y}), 1 if a is b else 2)
+
     def test_add(self):
         self.assertEqual(self.x + self.y, FreeModuleElement({'a': 5}))
 
@@ -131,7 +147,7 @@ class TestModule(unittest.TestCase):
                 with self.subTest(cls=cls.__name__, operation=name):
                     value = operation(y)
                     self.assertIs(type(value), subclass)
-                    self.assertEqual(value, operation(x))
+                    self.assertEqual(dict(value), dict(operation(x)))
                     self.assertEqual(vars(value), vars(y))
                     self.assertIs(type(value + y), subclass)
 

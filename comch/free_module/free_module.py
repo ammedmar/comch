@@ -91,7 +91,8 @@ class FreeModuleElement(Counter):
     def __eq__(self, other):
         """Equality: *self* == *other*.
 
-        Elements over different rings are different, also if both are zero.
+        Elements of different classes or over different rings are different,
+        also if both are zero.
         The comparison with a :class:`dict` only involves the coefficients.
 
         EXAMPLE
@@ -104,7 +105,7 @@ class FreeModuleElement(Counter):
 
         """
         if isinstance(other, FreeModuleElement):
-            if self.torsion != other.torsion:
+            if type(self) is not type(other) or self.torsion != other.torsion:
                 return False
         return super().__eq__(other)
 

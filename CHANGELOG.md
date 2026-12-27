@@ -16,15 +16,15 @@ All notable changes to ComCH are documented in this file.
 
 ### Changed
 
-- Elements with different `torsion`, or surjections with different `convention`,
-  are no longer equal, also if both are zero. This includes surjections over Z/2
-  with different `convention`, although the conventions agree there. Comparison
-  with a dictionary still involves only the coefficients, so `dict(x) == dict(y)`
-  gives the previous result, and `not x` tests if `x` is zero over any ring.
-  Elements of different classes are still compared by coefficients and
-  `torsion` only, so equality is not transitive between classes. The operators
-  `<` and `>`, inherited from `Counter`, have no meaning for elements: both can
-  now be true for different elements with equal coefficients.
+- Elements of different classes, with different `torsion`, or surjections with
+  different `convention`, are no longer equal, also if both are zero. This
+  includes surjections over Z/2 with different `convention`, although the
+  conventions agree there. Comparison with a dictionary still involves only the
+  coefficients, so `dict(x) == dict(y)` gives the previous result, and `not x`
+  tests if `x` is zero over any ring.
+  An element of a subclass is also different from one of the original class.
+  The operators `<` and `>`, inherited from `Counter`, have no meaning for
+  elements: both can now be true for different elements with equal coefficients.
 - All methods of `Surjection` now use
   `SurjectionElement.default_convention`, that is `'Berger-Fresse'`, if no
   `convention` is given. `Surjection.steenrod_operation_representative` used

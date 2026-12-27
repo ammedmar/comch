@@ -989,10 +989,7 @@ class Surjection:
         convention : :class:`string` or ``None``, default ``None``
             The sign convention of the surjection operad. If ``None``,
             :attr:`comch.surjection.SurjectionElement.default_convention`
-            is used. The default of :meth:`steenrod_operation_representative`
-            is the McClure-Smith convention, so to combine the values of both
-            methods, also over :math:`\mathbb Z/2`, the convention must be
-            given.
+            is used.
 
         RETURNS
         _______
@@ -1104,8 +1101,9 @@ class Surjection:
         bockstein : :class:`bool`, default ``False``
             Determines the use of the Bockstein homomorphism.
         convention : :class:`string` or ``None``, default ``None``
-            The sign convention used. If ``None``, the McClure-Smith
-            convention is used.
+            The sign convention used. If ``None``,
+            :attr:`comch.surjection.SurjectionElement.default_convention`
+            is used.
 
         RETURNS
         _______
@@ -1135,8 +1133,6 @@ class Surjection:
             raise TypeError('bockstein must be a boolean')
         if p == 2 and bockstein:
             raise TypeError('bP only defined for odd primes')
-        if convention is None:
-            convention = 'McClure-Smith'
 
         if p == 2:
             coeff = 1

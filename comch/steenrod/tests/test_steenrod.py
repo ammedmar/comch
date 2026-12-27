@@ -1,4 +1,5 @@
 import unittest
+from functools import partial
 from itertools import combinations, product
 
 from comch.barratt_eccles import BarrattEccles
@@ -34,6 +35,24 @@ class TestSteenrod(unittest.TestCase):
                     with self.subTest(shape=shape, convention=convention,
                                       p=p, n=n):
                         self.assertEqual(x[(top,) * p], sign % p)
+
+    def test_convention(self):
+        # the values do not depend on the convention of the surjections, also
+        # where the coefficients of the surjections do
+        cases = [
+            (Steenrod.chain_operations, (3, 0, -2, False, 'simplex')),
+            (Steenrod.chain_operations, (3, 0, -2, True, 'simplex')),
+            (Steenrod.chain_operations, (3, 0, -2, True, 'cube')),
+            (partial(Steenrod.cartan_coboundaries, arity=3),
+             (2, 3, 'simplex')),
+            (Steenrod.adem_coboundaries, (1, 0, 2, 'simplex')),
+        ]
+        for method, args in cases:
+            with self.subTest(method=method, args=args):
+                x = method(*args)
+                self.assertTrue(x)
+                for convention in SurjectionElement.conventions:
+                    self.assertEqual(method(*args, convention=convention), x)
 
     def test_chain_operations_negative_dimension(self):
         # the operation lands in the cochains of negative degree

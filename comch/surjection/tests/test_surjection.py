@@ -628,13 +628,15 @@ class TestSurjection(unittest.TestCase):
                              {'torsion': 3, 'convention': 'McClure-Smith'})
 
     def test_steenrod_operation_representative(self):
-        x = Surjection.steenrod_operation_representative(3, 2, 3)
-        y = SurjectionElement({
-            (1, 2, 3, 1, 2): 2,
-            (1, 3, 1, 2, 3): 2,
-            (1, 2, 3, 2, 3): 2,
-        }, torsion=3, convention='McClure-Smith')
-        self.assertEqual(x, y)
+        for convention in SurjectionElement.conventions:
+            x = Surjection.steenrod_operation_representative(
+                3, 2, 3, convention=convention)
+            y = SurjectionElement({
+                (1, 2, 3, 1, 2): 2,
+                (1, 3, 1, 2, 3): 2,
+                (1, 2, 3, 2, 3): 2,
+            }, torsion=3, convention=convention)
+            self.assertEqual(x, y)
 
         x = Surjection.steenrod_operation_representative(
             2, 3, 2, convention='Berger-Fresse')
@@ -642,7 +644,7 @@ class TestSurjection(unittest.TestCase):
 
         self.assertEqual(
             Surjection.steenrod_operation_representative(2, 0, 1),
-            SurjectionElement(torsion=2, convention='McClure-Smith'),
+            SurjectionElement(torsion=2),
         )
         with self.assertRaises(TypeError):
             Surjection.steenrod_operation_representative(2, 0, 0,
@@ -650,6 +652,50 @@ class TestSurjection(unittest.TestCase):
         with self.assertRaises(TypeError):
             Surjection.steenrod_operation_representative(2, 0, 0,
                                                          bockstein=1)
+
+    def test_steenrod_operation_representative_table_reduction(self):
+        # in the default convention it is the table reduction of the
+        # representative in the Barratt-Eccles operad
+        cases = [(2, s, 0, False) for s in range(-1, 5)]
+        cases += [(3, s, q, bockstein) for s, q, bockstein
+                  in product((0, 1), (-1, 0, 1), (False, True))]
+        cases += [(5, 0, -1, False), (5, 0, -1, True)]
+        for case in cases:
+            with self.subTest(case=case):
+                x = Surjection.steenrod_operation_representative(*case)
+                y = BarrattEccles.steenrod_operation_representative(*case)
+                self.assertEqual(x, y.table_reduction())
+
+    def test_default_convention(self):
+        # all methods have the same default
+        methods = {
+            'may_steenrod_map':
+            lambda **kw: Surjection.may_steenrod_map(3, 3, torsion=3, **kw),
+            'may_steenrod_map, zero':
+            lambda **kw: Surjection.may_steenrod_map(3, -1, torsion=3, **kw),
+            'steenrod_operation_representative':
+            lambda **kw: Surjection.steenrod_operation_representative(
+                3, 1, 0, bockstein=True, **kw),
+            'steenrod_operation_representative, zero':
+            lambda **kw: Surjection.steenrod_operation_representative(
+                3, 0, 1, **kw),
+            'cartan_homotopy':
+            lambda **kw: Surjection.cartan_homotopy(2, arity=3, **kw),
+            'adem_homotopy':
+            lambda **kw: Surjection.adem_homotopy(1, 0, **kw),
+            'adem_coboundary':
+            lambda **kw: Surjection.adem_coboundary(1, 0, **kw),
+        }
+        self.assertEqual(SurjectionElement.default_convention,
+                         'Berger-Fresse')
+        for (name, method), convention in product(
+                methods.items(), SurjectionElement.conventions):
+            with self.subTest(method=name, convention=convention):
+                with mock.patch.object(
+                        SurjectionElement, 'default_convention', convention):
+                    x = method()
+                self.assertEqual(x.convention, convention)
+                self.assertEqual(x, method(convention=convention))
 
     def test_cartan_homotopy(self):
         expected_0 = SurjectionElement({

@@ -25,6 +25,15 @@ All notable changes to ComCH are documented in this file.
   `torsion` only, so equality is not transitive between classes. The operators
   `<` and `>`, inherited from `Counter`, have no meaning for elements: both can
   now be true for different elements with equal coefficients.
+- All methods of `Surjection` now use
+  `SurjectionElement.default_convention`, that is `'Berger-Fresse'`, if no
+  `convention` is given. `Surjection.steenrod_operation_representative` used
+  `'McClure-Smith'`. At odd primes some of its coefficients change by a sign;
+  `convention='McClure-Smith'` gives the previous ones. At the prime 2 only the
+  attribute `convention` of the result changes, so adding it to a surjection
+  with the McClure-Smith convention now raises a `TypeError`. The values of the
+  methods of `Steenrod`, which had the same default, do not depend on the
+  convention and are unchanged.
 
 ### Fixed
 

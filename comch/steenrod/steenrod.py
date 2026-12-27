@@ -117,8 +117,9 @@ class Steenrod:
         shape : :class:`str`, default ``'simplex'``
             Either ``'simplex'`` or ``'cube'``.
         convention : :class:`str` or ``None``, default ``None``
-            The sign convention of the surjection operad. If ``None``, the
-            McClure-Smith convention is used.
+            The sign convention of the surjection operad. If ``None``,
+            :attr:`comch.surjection.SurjectionElement.default_convention`
+            is used. The value does not depend on it.
 
         RETURNS
         -------
@@ -214,8 +215,9 @@ class Steenrod:
             Either ``'simplex'`` or ``'cube'``.
         convention : :class:`str` or ``None``, default ``None``
             The sign convention of the surjection operad, used when *shape*
-            is ``'simplex'``. If ``None``, the McClure-Smith convention is
-            used.
+            is ``'simplex'``. If ``None``,
+            :attr:`comch.surjection.SurjectionElement.default_convention`
+            is used. The value does not depend on it.
         arity : :class:`int`, default ``2``
             The arity of the cyclic resolution. Use an odd prime to obtain
             the corresponding odd-prime Cartan coboundary.
@@ -240,9 +242,6 @@ class Steenrod:
         https://doi.org/10.4310/HHA.2025.v27.n1.a12
 
         """
-
-        if convention is None:
-            convention = 'McClure-Smith'
 
         if shape == 'simplex':
             surj = Surjection.cartan_homotopy(
@@ -299,8 +298,9 @@ class Steenrod:
             Either ``'simplex'`` or ``'cube'``.
         convention : :class:`str` or ``None``, default ``None``
             The sign convention of the surjection operad, used when *shape*
-            is ``'simplex'``. If ``None``, the McClure-Smith convention is
-            used.
+            is ``'simplex'``. If ``None``,
+            :attr:`comch.surjection.SurjectionElement.default_convention`
+            is used. The value does not depend on it.
 
         RETURNS
         -------
@@ -310,9 +310,6 @@ class Steenrod:
             :math:`(q,p)`-coboundary on the selected universal basis element.
 
         """
-
-        if convention is None:
-            convention = 'McClure-Smith'
 
         if shape == 'simplex':
             surj = Surjection.adem_coboundary(q, p, convention=convention)

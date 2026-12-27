@@ -125,6 +125,19 @@ class TestBarrattEcclesElement(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, 'homogeneous'):
             x.create(mixed).compose(x, 1)
 
+    def test_compose_position(self):
+        x = BarrattEcclesElement({((1, 2, 3), (2, 1, 3)): 1})
+        y = BarrattEcclesElement({((1, 2), (2, 1)): 1})
+        for position in (-1, 0, 4, 1.5, '1', None):
+            with self.subTest(position=position):
+                message = (f'position = {position!r} must be an integer '
+                           'between 1 and 3,')
+                with self.assertRaisesRegex(TypeError, message):
+                    x.compose(y, position)
+                # no condition if one of the elements is zero
+                self.assertEqual(x.compose(y.zero(), position), x.zero())
+                self.assertEqual(x.zero().compose(y, position), x.zero())
+
     def test_compose_class(self):
         # defined only between elements of the same class, also for zero
         x = BarrattEcclesElement({((1, 2), (2, 1)): 1})

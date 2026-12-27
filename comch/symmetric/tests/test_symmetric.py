@@ -57,6 +57,15 @@ class TestSymmetricGroup(unittest.TestCase):
         self.assertEqual(self.x.compose(SymmetricGroupElement((2, 1)), 3),
                          SymmetricGroupElement((6, 2, 5, 4, 3, 1)))
 
+    def test_compose_position(self):
+        x, y = SymmetricGroupElement((1, 3, 2)), SymmetricGroupElement((2, 1))
+        for position in (-1, 0, 4, 1.5, '1', None):
+            with self.subTest(position=position):
+                message = (f'position = {position!r} must be an integer '
+                           'between 1 and 3,')
+                with self.assertRaisesRegex(TypeError, message):
+                    x.compose(y, position)
+
 
 class TestSymmetricRing(unittest.TestCase):
 
@@ -248,6 +257,22 @@ class TestSymmetricRing(unittest.TestCase):
             for y in (self.y, self.y.zero()):
                 with self.assertRaisesRegex(TypeError, 'torsion'):
                     x.compose(y.create(y).set_torsion(5), 1)
+
+    def test_compose_position(self):
+        x = SymmetricRingElement({(1, 3, 2): 1, (1, 2, 3): 1})
+        y = SymmetricRingElement({(2, 1): 1})
+        for position in (-1, 0, 4, 1.5, '1', None):
+            with self.subTest(position=position):
+                message = (f'position = {position!r} must be an integer '
+                           'between 1 and 3,')
+                with self.assertRaisesRegex(TypeError, message):
+                    x.compose(y, position)
+                # no condition if one of the elements is zero
+                self.assertEqual(x.compose(y.zero(), position), x.zero())
+                self.assertEqual(x.zero().compose(y, position), x.zero())
+        # each basis element is checked
+        with self.assertRaisesRegex(TypeError, 'between 1 and 2'):
+            (x + y).compose(y, 3)
 
 
 if __name__ == '__main__':

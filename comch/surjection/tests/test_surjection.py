@@ -468,6 +468,30 @@ class TestSurjectionElement(unittest.TestCase):
                 with self.assertRaisesRegex(TypeError, 'class'):
                     self.x.compose(y, 1)
 
+    def test_compose_position(self):
+        for convention in ('Berger-Fresse', 'McClure-Smith'):
+            x = SurjectionElement({(1, 2, 1, 3): 1}, convention=convention)
+            y = SurjectionElement({(1, 2, 1): 1}, convention=convention)
+            for position in (-1, 0, 4, 1.5, '1', None):
+                with self.subTest(convention=convention, position=position):
+                    message = (f'position = {position!r} must be an integer '
+                               'between 1 and 3,')
+                    with self.assertRaisesRegex(TypeError, message):
+                        x.compose(y, position)
+                    # no condition if one of the elements is zero
+                    self.assertEqual(x.compose(y.zero(), position), x.zero())
+                    self.assertEqual(x.zero().compose(y, position), x.zero())
+            # each basis element is checked
+            with self.assertRaisesRegex(TypeError, 'between 1 and 2'):
+                (x + y).compose(y, 3)
+            # also if *other* has mixed arity, in any order
+            u = SurjectionElement({(1, 2, 3, 4): 1}, convention=convention)
+            v = SurjectionElement({(1, 2): 1}, convention=convention)
+            mixed = v + SurjectionElement({(1,): 1}, convention=convention)
+            for x in (u + v, v + u):
+                with self.assertRaisesRegex(TypeError, 'between 1 and 2'):
+                    x.compose(mixed, 3)
+
     def test_suspension(self):
         def suspension(k):
             return SurjectionElement(

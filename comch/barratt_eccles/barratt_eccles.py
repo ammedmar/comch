@@ -339,7 +339,9 @@ class BarrattEcclesElement(FreeModuleElement):
         other : :class:`comch.barratt_eccles.BarrattEcclesElement`
             The element to operad compose *self* with.
         position : :class:`int`
-            The value at which the composition occurs.
+            The value at which the composition occurs. Unless it is an
+            integer between 1 and the arity of *self* a ``TypeError`` is
+            raised. There is no condition if *self* or *other* is zero.
 
         RETURNS
         _______
@@ -357,11 +359,13 @@ class BarrattEcclesElement(FreeModuleElement):
         """
 
         def check_input(self, other, position):
-            """Homogeneous and position not greater than arity."""
+            """Homogeneous and position between 1 and the arity of self."""
             if None in [self.arity, other.arity, self.degree, other.degree]:
                 raise TypeError('Defined for homogeneous elements only')
-            if self.arity < position:
-                raise TypeError(f'Arity {self.arity} < position = {position}')
+            if position not in range(1, self.arity + 1):
+                raise TypeError(f'position = {position!r} must be an integer '
+                                f'between 1 and {self.arity}, the arity of the '
+                                'element')
 
         def paths(p, q):
             """All increasing paths from (0,0) to (p,q)."""

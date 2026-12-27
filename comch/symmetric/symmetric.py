@@ -239,7 +239,9 @@ class SymmetricGroupElement(tuple):
         RETURNS
         -------
         :class: `comch.symmetric.SymmetricGroupElement` object
-            The composition of *self* and *other*.
+            The composition of *self* and *other*. Unless *position* is an
+            integer between 1 and the arity of *self* a ``TypeError`` is
+            raised.
 
         EXAMPLE
         -------
@@ -249,6 +251,10 @@ class SymmetricGroupElement(tuple):
         (2,1,4,3)
 
         """
+        if position not in range(1, len(self) + 1):
+            raise TypeError(f'position = {position!r} must be an integer '
+                            f'between 1 and {len(self)}, the arity of the '
+                            'element')
         s = len(other) - 1
         to_insert = tuple(i + position - 1 for i in other)
         at = self.index(position)
@@ -480,8 +486,10 @@ class SymmetricRingElement(FreeModuleElement):
         ----------
         other : :class:`comch.symmetric.SymmetricRingElement` object
             The element to compose with *self*.
-        position : :class:`int` positive
-            The position to compose at.
+        position : :class:`int`
+            The position to compose at. Unless it is an integer between 1
+            and the arity of each basis element of *self* a ``TypeError`` is
+            raised. There is no condition if *self* or *other* is zero.
 
         RETURNS
         -------

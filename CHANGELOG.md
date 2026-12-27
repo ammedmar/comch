@@ -19,6 +19,12 @@ All notable changes to ComCH are documented in this file.
 
 - Notebooks: broken links and missing references, and the range of the index in
   the formulas of the Alexander-Whitney diagonal and of the table reduction.
+- `compose` now raises a `TypeError` that names the valid range if `position` is
+  not an integer between 1 and the arity of the element, for permutations and
+  for elements of the symmetric group rings, the Barratt-Eccles operad and the
+  surjection operad. Most of these calls raised an unrelated `ValueError`, so
+  programs that catch it are affected. The composition with zero is still zero
+  for any `position`.
 
 ## 0.4.0
 

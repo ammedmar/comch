@@ -722,7 +722,10 @@ class SurjectionElement(FreeModuleElement):
         other : :class:`comch.surjection.SurjectionElement`
             The element to operad compose *self* with.
         position : :class:`int`
-            The value at which the composition occurs.
+            The value at which the composition occurs. Unless it is an
+            integer between 1 and the arity of each basis element of *self* a
+            ``TypeError`` is raised. There is no condition if *self* or
+            *other* is zero.
 
         RETURNS
         _______
@@ -795,6 +798,13 @@ class SurjectionElement(FreeModuleElement):
 
         self._check_attributes(other)
         answer = self.zero()
+        if not other:
+            return answer
+        for k in self:
+            if position not in range(1, max(k) + 1):
+                raise TypeError(f'position = {position!r} must be an integer '
+                                f'between 1 and {max(k)}, the arity of the '
+                                'element')
         for (k1, v1), (k2, v2) in product(self.items(), other.items()):
             positions = [idx for idx, j in enumerate(k1) if j == position]
             for p in combinations_with_replacement(

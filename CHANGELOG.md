@@ -14,6 +14,16 @@ All notable changes to ComCH are documented in this file.
 - `Steenrod.cartan_coboundaries` and `Steenrod.adem_coboundaries` accept
   `shape='cube'`.
 
+### Fixed
+
+- The actions of Barratt-Eccles elements and surjections on a tensor factor,
+  and the iterated diagonals of simplicial and cubical elements, now raise a
+  `TypeError` if `coord` is less than 1. Some of these calls returned an
+  element, either meaningless or, for negative values, that of another tensor
+  factor. `coord` is now also checked if the table reduction of a
+  Barratt-Eccles element acting on simplicial elements is zero, and then
+  simplicial elements of mixed arity also raise a `TypeError`.
+
 ## 0.3.1
 
 ### Added

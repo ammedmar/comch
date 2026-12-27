@@ -362,6 +362,19 @@ class TestSurjectionElement(unittest.TestCase):
         sdy = s(y.boundary(), 2)
         self.assertEqual(d_sy - ((-1) ** s.degree) * sdy, ds_y)
 
+    def test_call_coord(self):
+        # the tensor factors are counted from 1
+        for standard in (Simplicial, Cubical):
+            c = standard.standard_element(2, 2)
+            for convention in SurjectionElement.conventions:
+                u = SurjectionElement({(1, 2, 1): 1}, convention=convention)
+                for coord in (-1, 0, 3):
+                    with self.subTest(standard=standard.__name__,
+                                      convention=convention, coord=coord):
+                        with self.assertRaisesRegex(TypeError, 'coord'):
+                            u(c, coord)
+                        self.assertEqual(u.zero()(c, coord), c.zero())
+
     def test_call_cubical_chain_map(self):
         # (du)(x) = d(u(x)) - (-1)^{|u|} u(dx)
         def check(u, x, coord=1):

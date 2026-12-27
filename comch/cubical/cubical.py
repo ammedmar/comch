@@ -412,7 +412,9 @@ class CubicalElement(FreeModuleElement):
         times : :class:`int`
             The number of times the Serre diagonal is composed with itself.
         coord : :class:`int`
-            The tensor position on which the iterated diagonal acts.
+            The tensor position on which the iterated diagonal acts, counting
+            from 1. If it is not between 1 and the arity of *self* a
+            ``TypeError`` is raised, unless *self* is zero.
 
         RETURNS
         _______
@@ -447,8 +449,9 @@ class CubicalElement(FreeModuleElement):
             return self.zero()
         if self.degree is None:
             raise TypeError('only for homogeneous elements')
-        if self.arity < coord:
-            raise TypeError(f'arity = {self.arity} < coord = {coord}')
+        if not 1 <= coord <= self.arity:
+            raise TypeError(f'coord = {coord} must be between 1 and '
+                            f'arity = {self.arity}')
 
         answer = self.zero()
         for k, v in self.items():

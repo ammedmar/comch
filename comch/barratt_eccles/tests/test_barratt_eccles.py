@@ -322,6 +322,21 @@ class TestBarrattEcclesElement(unittest.TestCase):
             self.assertEqual(x(c, coord),
                              x.table_reduction()(c, coord))
 
+    def test_call_coord(self):
+        # the tensor factors are counted from 1, also if the table reduction
+        # is zero
+        x = BarrattEcclesElement({((1, 2), (2, 1)): 1})
+        y = BarrattEcclesElement({((1, 2, 3), (1, 3, 2), (3, 1, 2)): 1})
+        self.assertFalse(y.table_reduction())
+        for standard in (Simplicial, Cubical):
+            c = standard.standard_element(2, 2)
+            for u, coord in product((x, y), (-1, 0, 3)):
+                with self.subTest(standard=standard.__name__, u=u,
+                                  coord=coord):
+                    with self.assertRaisesRegex(TypeError, 'coord'):
+                        u(c, coord)
+                    self.assertEqual(u.zero()(c, coord), c.zero())
+
     def test_call_cubical(self):
         # on the interval, the coefficient is the sign sorting the entries
         # selected in the rows

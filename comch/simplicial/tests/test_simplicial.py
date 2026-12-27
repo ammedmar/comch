@@ -1,5 +1,5 @@
 import unittest
-from comch.simplicial import Simplex, SimplicialElement
+from comch.simplicial import Simplex, Simplicial, SimplicialElement
 from comch.symmetric import SymmetricRing
 
 
@@ -27,6 +27,14 @@ class TestBarrattEcclesElement(unittest.TestCase):
         delta_d_x = self.x.boundary().iterated_diagonal(3, 2)
         d_delta_x = self.x.iterated_diagonal(3, 2).boundary()
         self.assertEqual(delta_d_x, d_delta_x)
+
+    def test_iterated_diagonal_coord(self):
+        # the tensor factors are counted from 1
+        x = Simplicial.standard_element(1, 2)
+        for coord in (-1, 0, 3):
+            with self.subTest(coord=coord):
+                with self.assertRaisesRegex(TypeError, 'coord'):
+                    x.iterated_diagonal(1, coord)
 
     def test_iterated_diagonal_zero(self):
         # the diagonal is linear, although zero has no degree

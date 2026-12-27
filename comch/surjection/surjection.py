@@ -472,7 +472,9 @@ class SurjectionElement(FreeModuleElement):
         other : :class:`comch.simplicial.SimplicialElement` or :class:`comch.cubical.CubicalElement`.
             The element to which apply *self* to.
         coord : :class:`int`, default 1.
-            The tensor factor of *other* to apply *self* to.
+            The tensor factor of *other* to apply *self* to, counting from 1.
+            If it is not between 1 and the arity of *other* a ``TypeError`` is
+            raised, unless *self* or *other* is zero.
 
         RETURNS
         _______
@@ -493,8 +495,9 @@ class SurjectionElement(FreeModuleElement):
         def check_input(self, other, coord=1):
             if self.degree is None or self.arity is None:
                 raise TypeError('defined for homogeneous surjections')
-            if other.arity < coord:
-                raise TypeError(f'arity = {other.arity} < coord = {coord}')
+            if not 1 <= coord <= other.arity:
+                raise TypeError(f'coord = {coord} must be between 1 and '
+                                f'arity = {other.arity}')
             if self.torsion != other.torsion:
                 raise TypeError('only defined for equal attribute torsion')
 

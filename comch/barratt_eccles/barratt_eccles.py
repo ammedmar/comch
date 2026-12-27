@@ -634,7 +634,9 @@ class BarrattEcclesElement(FreeModuleElement):
             :class:`comch.cubical.CubicalElement`
             The element to which apply *self* to.
         coord : :class:`int`, default 1.
-            The tensor factor of *other* to apply *self* to.
+            The tensor factor of *other* to apply *self* to, counting from 1.
+            If it is not between 1 and the arity of *other* a ``TypeError`` is
+            raised, unless *self* or *other* is zero.
 
         RETURNS
         _______
@@ -660,11 +662,17 @@ class BarrattEcclesElement(FreeModuleElement):
         ((2,),(1,),(2,)) + ((0,),(2,),(2,))
 
         """
+        if not isinstance(other, (SimplicialElement, CubicalElement)):
+            raise NotImplementedError
+        if not self or not other:
+            return other.zero()
+        # checked here since the table reduction of *self* can be zero
+        if not 1 <= coord <= other.arity:
+            raise TypeError(f'coord = {coord} must be between 1 and '
+                            f'arity = {other.arity}')
         if isinstance(other, SimplicialElement):
             return self.table_reduction()(other, coord)
-        if isinstance(other, CubicalElement):
-            return self._cubical_action(other, coord)
-        raise NotImplementedError
+        return self._cubical_action(other, coord)
 
     def _cubical_action(self, other, coord=1):
         """The tensor product action on the chains of standard cubes."""
@@ -751,12 +759,8 @@ class BarrattEcclesElement(FreeModuleElement):
             return [(cubes, sign) for end, cubes, _, sign in partial
                     if end == top]
 
-        if not self or not other:
-            return other.zero()
         if self.degree is None or self.arity is None:
             raise TypeError('defined for homogeneous elements only')
-        if other.arity < coord:
-            raise TypeError(f'arity = {other.arity} < coord = {coord}')
         if self.torsion != other.torsion:
             raise TypeError('only defined for equal attribute torsion')
 

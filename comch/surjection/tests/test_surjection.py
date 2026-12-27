@@ -492,6 +492,36 @@ class TestSurjectionElement(unittest.TestCase):
                 with self.assertRaisesRegex(TypeError, 'between 1 and 2'):
                     x.compose(mixed, 3)
 
+    def test_compose_mixed_arity(self):
+        # bilinear, also if the elements are not homogeneous
+        coefficients = {(1,): 2, (2, 1): -1, (1, 2, 1): 3, (2, 1, 2): 1,
+                        (1, 3, 2, 1): 1, (2, 3, 1, 2, 1): -2}
+        for convention, torsion in product(
+                ('Berger-Fresse', 'McClure-Smith'), (None, 2, 5)):
+            def element(data):
+                return SurjectionElement(
+                    data, torsion=torsion, convention=convention)
+
+            y = element(coefficients)
+            for x in (element({(1, 2, 1, 3): 1}),
+                      element({(3, 1, 2, 1, 3): 1, (1, 2, 1): -2}),
+                      element({(1, 2, 1): 1, (3, 1, 2, 1, 3): 2})):
+                for position in (1, 2):
+                    with self.subTest(x=x, position=position,
+                                      convention=convention, torsion=torsion):
+                        expected = x.zero()
+                        for (k1, v1), (k2, v2) in product(
+                                x.items(), y.items()):
+                            expected += v1 * v2 * element({k1: 1}).compose(
+                                element({k2: 1}), position)
+                        self.assertEqual(x.compose(y, position), expected)
+        # the sign depends on the convention
+        for convention, sign in (('Berger-Fresse', 1), ('McClure-Smith', -1)):
+            x = SurjectionElement({(2, 1, 2): 1}, convention=convention)
+            y = x.create({(1,): 1, (1, 2, 1): 1})
+            self.assertEqual(x.compose(y, 1), x.create(
+                {(2, 1, 2): 1, (3, 1, 2, 1, 3): sign}))
+
     def test_suspension(self):
         def suspension(k):
             return SurjectionElement(

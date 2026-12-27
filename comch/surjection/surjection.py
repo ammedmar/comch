@@ -717,6 +717,9 @@ class SurjectionElement(FreeModuleElement):
         the sign relating the two orders of its caesuras defines an
         isomorphism between the operads of both conventions.
 
+        The composition is linear in *self* and in *other*, neither of which
+        needs to be homogeneous.
+
         PARAMETERS
         ----------
         other : :class:`comch.surjection.SurjectionElement`
@@ -821,7 +824,7 @@ class SurjectionElement(FreeModuleElement):
                     elif j == position:
                         new_k += next(to_insert)
                     else:
-                        new_k.append(j + other.arity - 1)
+                        new_k.append(j + max(k2) - 1)
                 if self.torsion == 2:
                     sign = 1
                 elif self.convention == 'Berger-Fresse':

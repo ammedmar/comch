@@ -25,6 +25,9 @@ All notable changes to ComCH are documented in this file.
   surjection operad. Most of these calls raised an unrelated `ValueError`, so
   programs that catch it are affected. The composition with zero is still zero
   for any `position`.
+- `SurjectionElement.compose` now accepts a second element of mixed arity. It
+  raised an unrelated `TypeError` if an entry of the first element was greater
+  than `position`.
 
 ## 0.4.0
 

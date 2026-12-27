@@ -88,6 +88,26 @@ class FreeModuleElement(Counter):
     def __hash__(self):
         return hash(frozenset(self))
 
+    def __eq__(self, other):
+        """Equality: *self* == *other*.
+
+        Elements over different rings are different, also if both are zero.
+        The comparison with a :class:`dict` only involves the coefficients.
+
+        EXAMPLE
+        -------
+        >>> x = FreeModuleElement({'a': 1})
+        >>> x == FreeModuleElement({'a': 1}, torsion=2)
+        False
+        >>> x == {'a': 1}
+        True
+
+        """
+        if isinstance(other, FreeModuleElement):
+            if self.torsion != other.torsion:
+                return False
+        return super().__eq__(other)
+
     def __str__(self):
         """Coefficient first representation."""
         return self._linear_combination(str)

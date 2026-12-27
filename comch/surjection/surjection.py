@@ -117,6 +117,21 @@ class SurjectionElement(FreeModuleElement):
                 + ' or '.join(repr(c) for c in self.conventions))
         self.__dict__['convention'] = convention
 
+    def __eq__(self, other):
+        """Equality: *self* == *other*.
+
+        Elements over different rings or with different sign conventions are
+        different, also if both are zero. The comparison with a :class:`dict`
+        only involves the coefficients.
+
+        """
+        if isinstance(other, SurjectionElement):
+            if self.convention != other.convention:
+                return False
+        return super().__eq__(other)
+
+    __hash__ = FreeModuleElement.__hash__
+
     def __str__(self):
         string = super().__str__()
         return string.replace(', ', ',')

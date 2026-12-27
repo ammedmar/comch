@@ -14,6 +14,18 @@ All notable changes to ComCH are documented in this file.
 - `Steenrod.cartan_coboundaries` and `Steenrod.adem_coboundaries` accept
   `shape='cube'`.
 
+### Changed
+
+- Elements with different `torsion`, or surjections with different `convention`,
+  are no longer equal, also if both are zero. This includes surjections over Z/2
+  with different `convention`, although the conventions agree there. Comparison
+  with a dictionary still involves only the coefficients, so `dict(x) == dict(y)`
+  gives the previous result, and `not x` tests if `x` is zero over any ring.
+  Elements of different classes are still compared by coefficients and
+  `torsion` only, so equality is not transitive between classes. The operators
+  `<` and `>`, inherited from `Counter`, have no meaning for elements: both can
+  now be true for different elements with equal coefficients.
+
 ### Fixed
 
 - The actions of Barratt-Eccles elements and surjections on a tensor factor,

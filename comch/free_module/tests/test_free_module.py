@@ -26,6 +26,42 @@ class TestModule(unittest.TestCase):
         b = {self.x}
         self.assertEqual(a, b)
 
+    def test_eq(self):
+        # the torsion and the convention are part of the value
+        def check(x, y, equal):
+            self.assertIs(x == y, equal)
+            self.assertIs(y == x, equal)
+            self.assertIs(x != y, not equal)
+            self.assertIs(y != x, not equal)
+            if equal:
+                self.assertEqual(hash(x), hash(y))
+                self.assertEqual(len({x, y}), 1)
+
+        for cls, data in ((FreeModuleElement, {'a': 1}),
+                          (SymmetricRingElement, {(2, 1): 1}),
+                          (BarrattEcclesElement, {((1, 2), (2, 1)): 1}),
+                          (SurjectionElement, {(1, 2, 1): 1}),
+                          (SimplicialElement, {((0, 1),): 1}),
+                          (CubicalElement, {((2,),): 1})):
+            for d in (data, {}):
+                for m, n in ((0, 0), (0, 2), (2, 3), (3, 3), (3, -3)):
+                    with self.subTest(cls=cls.__name__, data=d, torsions=(m, n)):
+                        check(cls(d, torsion=m), cls(d, torsion=n),
+                              m == abs(n))
+            x = cls(data, torsion=3)
+            check(x, x.zero(), False)
+            check(x, 2 * x, False)
+            self.assertEqual(x, data)
+            self.assertEqual(data, x)
+            self.assertNotEqual(x, 0)
+
+        for d in ({(1, 2): 1}, {}):
+            bf, ms = (SurjectionElement(d, convention=convention)
+                      for convention in ('Berger-Fresse', 'McClure-Smith'))
+            check(bf, ms, False)
+            check(bf, bf.copy(), True)
+            check(ms, ms.copy(), True)
+
     def test_add(self):
         self.assertEqual(self.x + self.y, FreeModuleElement({'a': 5}))
 

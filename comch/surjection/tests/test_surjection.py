@@ -1,4 +1,6 @@
+import copy
 import operator
+import pickle
 import unittest
 from itertools import combinations, permutations, product
 from math import comb
@@ -6,7 +8,8 @@ from unittest import mock
 
 from comch.barratt_eccles import BarrattEccles
 from comch.free_module import FreeModuleElement
-from comch.surjection import Surjection, SurjectionElement
+from comch.surjection import (
+    Surjection, SurjectionElement, SurjectionTensorElement)
 from comch.symmetric import (
     SymmetricGroupElement, SymmetricRing, SymmetricRingElement)
 from comch.simplicial import SimplicialElement, Simplicial
@@ -568,6 +571,223 @@ class TestSurjectionElement(unittest.TestCase):
                             x.compose(y, i).suspension(), expected)
         self.assertEqual(nonzero_signs, set(
             product(SurjectionElement.conventions, (1, -1))))
+
+
+class TestSurjectionTensorElement(unittest.TestCase):
+
+    @staticmethod
+    def elements(*bounds):
+        """All basis elements, in both conventions, for each given pair of an
+        arity and a maximal degree."""
+        for convention in SurjectionElement.conventions:
+            for arity, top in bounds:
+                for degree in range(top + 1):
+                    for k in Surjection.basis(arity, degree):
+                        yield SurjectionElement({k: 1}, convention=convention)
+
+    @staticmethod
+    def cuts(arity):
+        """All values of position and arity for the given total arity."""
+        for s in range(1, arity + 1):
+            for i in range(1, arity - s + 2):
+                yield i, s
+
+    @staticmethod
+    def act(permutation, x, coord):
+        """Action of a permutation on a tensor factor of *x*."""
+        answer = x.zero()
+        permutation = SymmetricRingElement({permutation: 1})
+        for k, v in x.items():
+            acted = permutation * SurjectionElement(
+                {k[coord - 1]: v}, convention=x.convention)
+            for new_k, new_v in acted.items():
+                answer += x.create(
+                    {k[:coord - 1] + (new_k,) + k[coord:]: new_v})
+        return answer
+
+    def test_attributes(self):
+        x = SurjectionTensorElement({((1, 2, 1), (2, 1, 3)): 1})
+        self.assertEqual(x.convention, SurjectionElement.default_convention)
+        self.assertEqual(x.arities, (2, 3))
+        self.assertEqual(x.degree, 1)
+        self.assertIsNone(x.zero().arities)
+        self.assertIsNone(x.zero().degree)
+        self.assertIsNone((x + x.create({((1,), (1,)): 1})).arities)
+        self.assertIsNone((x + x.create({((1, 2), (1, 2)): 1})).degree)
+        self.assertEqual(str(x - x.create({((1,), (1, 2)): 2})),
+                         '((1,2,1),(2,1,3)) - 2((1,),(1,2))')
+        # degenerate factors
+        for k in (((1, 2), (1, 1)), ((1, 3), (1,)), ((1,), (2, 1, 1))):
+            self.assertFalse(x.create({k: 1}))
+
+        y = SurjectionTensorElement(x, convention='McClure-Smith')
+        self.assertNotEqual(x, y)
+        self.assertEqual(dict(x), dict(y))
+        self.assertEqual(copy.deepcopy(y), y)
+        self.assertEqual(pickle.loads(pickle.dumps(y)), y)
+        self.assertEqual(y.create().convention, 'McClure-Smith')
+        for operation in (operator.add, operator.sub,
+                          operator.iadd, operator.isub):
+            with self.assertRaises(TypeError):
+                operation(x.copy(), y)
+        with self.assertRaises(ValueError):
+            SurjectionTensorElement(convention='unknown')
+
+    def test_boundary(self):
+        for convention in SurjectionElement.conventions:
+            x = SurjectionTensorElement(
+                {((1, 2, 1, 3, 1), (2, 1, 2), (1, 2, 1, 2)): 1},
+                convention=convention)
+            self.assertTrue(x.boundary())
+            self.assertFalse(x.boundary().boundary())
+
+    def test_cocompose_values(self):
+        def tensor(x, convention):
+            return SurjectionTensorElement(x, convention=convention)
+
+        # the third and fourth are Example A.8 in [BCN]
+        same = (
+            ((2, 1, 3), 2, {((2, 1), (1, 2)): 1}),
+            ((2, 1, 3, 2), 2,
+             {((2, 1), (1, 2, 1)): 1, ((2, 1, 2), (2, 1)): 1}),
+            ((1, 2, 3, 1, 2, 3), 2, {((1, 2, 1), (1, 2, 1, 2)): 1}),
+            ((1, 2, 1, 3, 1, 2, 3), 2,
+             {((1, 2, 1, 2, 1), (2, 1, 2)): 1,
+              ((1, 2, 1, 2, 1, 2), (1, 2)): 1}))
+        for k, position, expected in same:
+            for convention in SurjectionElement.conventions:
+                x = SurjectionElement({k: 1}, convention=convention)
+                self.assertEqual(x.cocompose(position, 2),
+                                 tensor(expected, convention))
+
+        different = (
+            ((2, 3, 1, 2, 1), ((1, 2), (2, 1, 2, 1)),
+             ((1, 2, 1), (1, 2, 1)), (1, 1), (1, -1)),
+            ((3, 1, 3, 2, 1), ((2, 1, 2), (1, 2, 1)),
+             ((2, 1, 2, 1), (2, 1)), (1, 1), (-1, 1)))
+        for k, k1, k2, *signs in different:
+            for convention, (v1, v2) in zip(
+                    ('Berger-Fresse', 'McClure-Smith'), signs):
+                x = SurjectionElement({k: 1}, convention=convention)
+                self.assertEqual(x.cocompose(1, 2),
+                                 tensor({k1: v1, k2: v2}, convention))
+
+    def test_cocompose_not_dual_to_compose(self):
+        x = SurjectionElement({(2, 1, 3): 1})
+        self.assertEqual(x.cocompose(2, 2), {((2, 1), (1, 2)): 1})
+        for k1, k2 in product(permutations((1, 2)), repeat=2):
+            composition = x.create({k1: 1}).compose(x.create({k2: 1}), 2)
+            self.assertNotIn((2, 1, 3), composition)
+
+    def test_cocompose_conventions(self):
+        """The isomorphism between conventions preserves cocompositions."""
+        for x in self.elements((2, 4), (3, 3), (4, 2)):
+            if x.convention != 'Berger-Fresse':
+                continue
+            for i, s in self.cuts(x.arity):
+                expected = SurjectionTensorElement(convention='McClure-Smith')
+                for (k1, k2), v in x.cocompose(i, s).items():
+                    (y1, v1), = to_mcclure_smith(x.create({k1: 1})).items()
+                    (y2, v2), = to_mcclure_smith(x.create({k2: 1})).items()
+                    expected += expected.create({(y1, y2): v * v1 * v2})
+                self.assertEqual(
+                    to_mcclure_smith(x).cocompose(i, s), expected)
+
+    def test_cocompose_chain_map(self):
+        for x in self.elements((2, 4), (3, 3), (4, 2)):
+            for i, s in self.cuts(x.arity):
+                self.assertEqual(x.boundary().cocompose(i, s),
+                                 x.cocompose(i, s).boundary(), msg=(x, i, s))
+
+    def test_cocompose_counit(self):
+        for x in self.elements((1, 0), (2, 4), (3, 3), (4, 2)):
+            (k, _), = x.items()
+            self.assertEqual(x.cocompose(1, x.arity), {((1,), k): 1})
+            for i in range(1, x.arity + 1):
+                self.assertEqual(x.cocompose(i, 1), {(k, (1,)): 1})
+
+    def test_cocompose_coassociativity(self):
+        def swap(x):
+            """Transposition of the last two of three factors."""
+            answer = x.zero()
+            for (k1, k2, k3), v in x.items():
+                sign_exp = (len(k2) - max(k2)) * (len(k3) - max(k3))
+                answer += x.create({(k1, k3, k2): (-1) ** sign_exp * v})
+            return answer
+
+        for x in self.elements((2, 3), (3, 3), (4, 1)):
+            for i, s in self.cuts(x.arity):
+                y = x.cocompose(i, s)
+                # nested blocks
+                for j, t in self.cuts(s):
+                    self.assertEqual(
+                        y.cocompose(j, t, coord=2),
+                        x.cocompose(i + j - 1, t).cocompose(i, s - t + 1),
+                        msg=(x, i, s, j, t))
+                # disjoint blocks, the second one after the first
+                for j, t in self.cuts(x.arity):
+                    if j >= i + s:
+                        self.assertEqual(
+                            swap(y.cocompose(j - s + 1, t)),
+                            x.cocompose(j, t).cocompose(i, s),
+                            msg=(x, i, s, j, t))
+
+    def test_cocompose_equivariance(self):
+        for x in self.elements((2, 3), (3, 2), (4, 1)):
+            for i, s in self.cuts(x.arity):
+                r = x.arity - s + 1
+                y = x.cocompose(i, s)
+                # permutations of the block
+                for p in permutations(range(1, s + 1)):
+                    rho = SymmetricRingElement({
+                        tuple(range(1, i)) + tuple(j + i - 1 for j in p)
+                        + tuple(range(i + s, x.arity + 1)): 1})
+                    self.assertEqual((rho * x).cocompose(i, s),
+                                     self.act(p, y, 2), msg=(x, i, s, p))
+                # permutations of the inputs, with the block as one of them
+                for p in permutations(range(1, r + 1)):
+                    image = p[i - 1]
+                    rho = []
+                    for j in p:
+                        if j == image:
+                            rho += range(image, image + s)
+                        else:
+                            rho.append(j if j < image else j + s - 1)
+                    rho = SymmetricRingElement({tuple(rho): 1})
+                    self.assertEqual((rho * x).cocompose(image, s),
+                                     self.act(p, y, 1), msg=(x, i, s, p))
+
+    def test_cocompose_linear(self):
+        data = {(2, 3, 1, 2, 1): 4, (3, 1, 3, 2, 1): -5, (1, 2, 3, 1, 2): 3,
+                (1, 2, 1, 3): 2}
+        for convention in SurjectionElement.conventions:
+            x = SurjectionElement(data, convention=convention)
+            for i, s in self.cuts(3):
+                y = x.cocompose(i, s)
+                expected = y.zero()
+                for k, v in data.items():
+                    expected += v * x.create({k: 1}).cocompose(i, s)
+                self.assertEqual(y, expected)
+                for torsion in (2, 3, 4):
+                    z = SurjectionElement(
+                        data, torsion=torsion, convention=convention)
+                    self.assertEqual(z.cocompose(i, s),
+                                     y.copy().set_torsion(torsion))
+
+    def test_cocompose_errors(self):
+        x = SurjectionElement({(1, 2, 3): 1})
+        for i, s in ((0, 1), (4, 1), (3, 2), (0, 3), (2, 3),
+                     (1, 0), (1, 4), (1, -1)):
+            with self.assertRaises(TypeError):
+                x.cocompose(i, s)
+            self.assertEqual(x.zero().cocompose(i, s),
+                             SurjectionTensorElement())
+        # each basis element is checked
+        with self.assertRaises(TypeError):
+            (x + x.create({(1, 2): 1})).cocompose(2, 2)
+        for coord in (-1, 0, 3):
+            with self.assertRaises(TypeError):
+                x.cocompose(1, 2).cocompose(1, 1, coord=coord)
 
 
 class TestSurjection(unittest.TestCase):

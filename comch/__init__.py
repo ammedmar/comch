@@ -12,6 +12,7 @@ from .barratt_eccles import BarrattEcclesElement
 
 from .surjection import Surjection
 from .surjection import SurjectionElement
+from .surjection import SurjectionTensorElement
 
 from .simplicial import Simplex
 from .simplicial import SimplicialElement
@@ -33,6 +34,7 @@ __all__ = [
     'BarrattEcclesElement',
     'BarrattEccles',
     'SurjectionElement',
+    'SurjectionTensorElement',
     'Surjection',
     'Simplex',
     'SimplicialElement',

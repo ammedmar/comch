@@ -2,6 +2,18 @@
 
 All notable changes to ComCH are documented in this file.
 
+## Unreleased
+
+### Added
+
+- `SurjectionElement.cocompose`, the partial cocomposition of the surjections
+  cooperad of Brantner, Campos and Nuiten (arXiv:2104.03870, Appendix A), in
+  both sign conventions. It is not the linear dual of
+  `SurjectionElement.compose`.
+- `SurjectionTensorElement`, the class of its values: elements in tensor
+  products of copies of the surjection operad, with their boundary and the
+  cocomposition of any tensor factor.
+
 ## 0.4.0
 
 Existing programs can be affected, in some cases without an error, by the two

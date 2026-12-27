@@ -7,10 +7,14 @@
       :template: class.rst
 
       SurjectionElement
+      SurjectionTensorElement
       Surjection
 
    .. autoclass::
       comch.surjection.SurjectionElement
+
+   .. autoclass::
+      comch.surjection.SurjectionTensorElement
 
    .. autoclass::
       comch.surjection.Surjection

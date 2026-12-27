@@ -821,6 +821,89 @@ class SurjectionElement(FreeModuleElement):
                 answer += answer.create({tuple(new_k): v1 * v2 * sign})
         return answer
 
+    def cocompose(self, position, arity):
+        r"""Partial cocomposition in the surjections cooperad of [BCN].
+
+        For :math:`r, s \geq 1` and :math:`1 \leq i \leq r` it is a chain map
+
+        .. math::
+            \Delta_i : \mathcal X(r+s-1) \to \mathcal X(r) \otimes \mathcal X(s),
+
+        where :math:`i` is *position* and :math:`s` is *arity*. These maps,
+        see formula (22) in [BCN], make :math:`\mathcal X`, with the same
+        differential and symmetric actions, into a cooperad. It is only
+        defined in arities greater than 0.
+
+        Let :math:`S = \{i, \dots, i+s-1\}`. The image of a basis element
+        :math:`u` is a sum with one summand for each entry of :math:`u` in
+        :math:`S`, called the cut. The first factor is obtained from :math:`u`
+        in three steps: 1) replace by :math:`i` the entries in :math:`S` up to
+        and including the cut, 2) delete the entries in :math:`S` after the
+        cut, and 3) shift down by :math:`s-1` the values greater than those in
+        :math:`S`. The second factor consists of the entries in :math:`S` from
+        the cut on, shifted down by :math:`i-1`. The cut belongs to both
+        factors. As usual, the summand is zero if one of these sequences is
+        degenerate, that is, if it misses a value or has a pair of equal
+        consecutive values.
+
+        A caesura is an entry whose value occurs again later. For a nonzero
+        summand the caesuras of :math:`u` correspond to those of the first
+        factor together with those of the second, and its sign is that of the
+        permutation ordering them as the caesuras of the first factor followed
+        by those of the second. In the Berger-Fresse convention, used in
+        [BCN], caesuras are ordered by position, and in the McClure-Smith
+        convention first by value and then by position. The latter is not in
+        [BCN]: it is the structure corresponding to the former under the
+        isomorphism between both conventions described in :meth:`compose`.
+
+        This is not the linear dual of :meth:`compose`, although *position*
+        refers to the same values. They differ already in degree 0. For
+        example, :math:`\Delta_2(2,1,3) = (2,1) \otimes (1,2)`, but
+        :math:`(2,1,3)` is not a summand of :math:`x \circ_2 y` for any
+        permutations :math:`x` and :math:`y` of arity 2.
+
+        PARAMETERS
+        ----------
+        position : :class:`int`
+            The value of the first factor at which the second is attached.
+        arity : :class:`int`
+            The arity of the second factor. If a basis element of *self* has
+            arity :math:`n`, that of the first factor is
+            :math:`r = n - arity + 1`. Unless :math:`1 \leq arity \leq n` and
+            :math:`1 \leq position \leq r` a ``TypeError`` is raised. There is
+            no condition if *self* is zero.
+
+        RETURNS
+        _______
+        :class:`comch.surjection.SurjectionTensorElement`
+            The cocomposition of *self*, with the same torsion and convention.
+
+        EXAMPLE
+        -------
+        >>> x = SurjectionElement({(2,3,1,2,1): 1}, convention='Berger-Fresse')
+        >>> print(x.cocompose(1, 2))
+        ((1,2),(2,1,2,1)) + ((1,2,1),(1,2,1))
+        >>> x = SurjectionElement({(2,3,1,2,1): 1}, convention='McClure-Smith')
+        >>> print(x.cocompose(1, 2))
+        ((1,2),(2,1,2,1)) - ((1,2,1),(1,2,1))
+        >>> print(SurjectionElement({(2,1,3): 1}).cocompose(2, 2))
+        ((2,1),(1,2))
+
+        REFERENCES
+        ----------
+        [BCN]: L. Brantner, R. Campos, and J. Nuiten. "PD operads and explicit
+        partition Lie algebras." https://arxiv.org/abs/2104.03870v6,
+        Appendix A.
+
+        SEE ALSO
+        --------
+        :meth:`comch.surjection.SurjectionTensorElement.cocompose`
+        """
+        tensor = SurjectionTensorElement(
+            {(k,): v for k, v in self.items()},
+            torsion=self.torsion, convention=self.convention)
+        return tensor.cocompose(position, arity)
+
     def suspension(self):
         r"""Image of *self* in the suspension of the surjection operad.
 
@@ -933,6 +1016,283 @@ class SurjectionElement(FreeModuleElement):
             for i in range(len(k) - 1):
                 if k[i] == k[i + 1]:
                     self[k] = 0
+        super().preferred_rep()
+
+
+class SurjectionTensorElement(FreeModuleElement):
+
+    r"""Element in a tensor product of copies of the surjection operad.
+
+    The basis elements of
+    :math:`\mathcal X(r_1) \otimes \cdots \otimes \mathcal X(r_n)` are
+    represented by tuples :math:`(u_1, \dots, u_n)` of basis surjections, each
+    of them the :class:`tuple` of its values, see
+    :class:`comch.surjection.SurjectionElement`. A basis element with a
+    degenerate factor is zero. The differential is that of a tensor product of
+    chain complexes. All factors have the same sign convention.
+
+    These elements are the values of the cocomposition
+    :meth:`comch.surjection.SurjectionElement.cocompose`.
+
+    """
+
+    conventions = SurjectionElement.conventions
+    """Class attribute: The sign conventions supported."""
+
+    convention = SurjectionElement.convention
+
+    def __init__(self, data=None, torsion=None, convention=None):
+        r"""Initialize an element.
+
+        PARAMETERS
+        ----------
+        data : :class:`dict` or ``None``, default: ``None``
+            Dictionary representing a linear combination of basis elements.
+            Items in the dictionary correspond to `basis_element: coefficient`
+            pairs. Each basis_element must be a :class:`tuple` of
+            :class:`tuple` of :class:`int` and `coefficient` must be an
+            :class:`int`.
+        torsion : :class:`int` or ``None``, default ``None``
+            The integer :math:`n` of the ring :math:`\mathbb Z/n \mathbb Z`;
+            :math:`n = 0` means :math:`\mathbb Z`, and negative values are
+            normalized to their absolute value. If ``None``, uses the
+            attribute :attr:`default_torsion` of this class, not that of
+            :class:`comch.surjection.SurjectionElement`.
+        convention : :class:`string` or ``None``, default ``None``
+            The sign convention used, either 'Berger-Fresse' or
+            'McClure-Smith'. If ``None``, uses
+            :attr:`comch.surjection.SurjectionElement.default_convention`.
+            Other values raise a ``ValueError``.
+
+        EXAMPLE
+        -------
+        >>> print(SurjectionTensorElement({((1,2,1), (2,1)): 1}))
+        ((1,2,1),(2,1))
+
+        """
+        if convention is None:
+            convention = SurjectionElement.default_convention
+        self.convention = convention
+        super().__init__(data=data, torsion=torsion)
+
+    def __eq__(self, other):
+        """Equality: *self* == *other*.
+
+        Elements of different classes, over different rings or with different
+        sign conventions are different, also if both are zero. The comparison
+        with a :class:`dict` only involves the coefficients.
+
+        """
+        if isinstance(other, SurjectionTensorElement):
+            if self.convention != other.convention:
+                return False
+        return super().__eq__(other)
+
+    __hash__ = FreeModuleElement.__hash__
+
+    def __str__(self):
+        return super().__str__().replace(', ', ',')
+
+    def _check_attributes(self, other):
+        """Raises a ``TypeError`` unless *self* and *other* are of the same
+        class and defined over the same ring with the same sign convention."""
+        super()._check_attributes(other)
+        if self.convention != other.convention:
+            raise TypeError('only defined for equal attribute convention')
+
+    @property
+    def arities(self):
+        """Arities of the tensor factors of *self*.
+
+        Defined as ``None`` if *self* is not homogeneous.
+
+        RETURNS
+        _______
+        :class:`tuple` of :class:`int` or ``None``
+            The arity of each tensor factor.
+
+        EXAMPLE
+        -------
+        >>> SurjectionTensorElement({((1,2,1), (2,1,3)): 1}).arities
+        (2, 3)
+
+        """
+        arities = set(tuple(max(surj) for surj in k) for k in self.keys())
+        if len(arities) != 1:
+            return None
+        return arities.pop()
+
+    @property
+    def degree(self):
+        """Degree of *self*.
+
+        Defined as ``None`` if *self* is not homogeneous. The degree of a basis
+        element is the sum of those of its tensor factors.
+
+        RETURNS
+        _______
+        :class:`int` or ``None``
+            The degree of *self*.
+
+        EXAMPLE
+        -------
+        >>> SurjectionTensorElement({((1,2,1), (2,1,2,1)): 1}).degree
+        3
+
+        """
+        degrees = set(sum(len(surj) - max(surj) for surj in k)
+                      for k in self.keys())
+        if len(degrees) != 1:
+            return None
+        return degrees.pop()
+
+    def boundary(self):
+        r"""Boundary of *self*.
+
+        On basis elements it is defined by
+
+        .. math::
+            \partial (u_1 \otimes \cdots \otimes u_n) = \sum_{j=1}^{n}
+            (-1)^{|u_1|+\cdots+|u_{j-1}|} \,
+            u_1 \otimes \cdots \otimes \partial u_j \otimes \cdots \otimes u_n.
+
+        RETURNS
+        _______
+        :class:`comch.surjection.SurjectionTensorElement`
+            The boundary of *self* with the corresponding sign convention.
+
+        EXAMPLE
+        -------
+        >>> x = SurjectionTensorElement({((1,2,1), (1,2,1)): 1})
+        >>> print(x.boundary())
+        ((2,1),(1,2,1)) - ((1,2),(1,2,1)) - ((1,2,1),(2,1)) + ((1,2,1),(1,2))
+
+        """
+        answer = self.zero()
+        for k, v in self.items():
+            sign = 1
+            for idx, surj in enumerate(k):
+                bdry = SurjectionElement(
+                    {surj: 1}, torsion=self.torsion,
+                    convention=self.convention).boundary()
+                answer += self.create({
+                    k[:idx] + (new_surj,) + k[idx + 1:]: sign * v * new_v
+                    for new_surj, new_v in bdry.items()})
+                sign *= (-1) ** (len(surj) - max(surj))
+        return answer
+
+    def cocompose(self, position, arity, coord=1):
+        r"""Partial cocomposition of a tensor factor of *self*.
+
+        The factor specified by *coord* is replaced by the two factors of its
+        cocomposition, see
+        :meth:`comch.surjection.SurjectionElement.cocompose`. No further sign
+        appears since the cocomposition has degree 0.
+
+        PARAMETERS
+        ----------
+        position : :class:`int`
+            The value at which the cocomposition occurs.
+        arity : :class:`int`
+            The arity of the second of the two new factors.
+        coord : :class:`int`, default 1.
+            The tensor factor of *self* to cocompose, counting from 1. If it
+            is not between 1 and the number of factors, or if *position* or
+            *arity* are out of range for that factor, a ``TypeError`` is
+            raised, unless *self* is zero.
+
+        RETURNS
+        _______
+        :class:`comch.surjection.SurjectionTensorElement`
+            The cocomposition of *self* at *coord*.
+
+        EXAMPLE
+        -------
+        >>> x = SurjectionElement({(1,2,3,4,1): 1})
+        >>> y = x.cocompose(2, 3)
+        >>> print(y)
+        ((1,2,1),(1,2,3))
+        >>> print(y.cocompose(1, 2, coord=2))
+        ((1,2,1),(1,2),(1,2))
+
+        """
+
+        def caesuras(k):
+            """Indices of the caesuras of a basis surjection, in the order
+            given by the sign convention."""
+            caesuras = [idx for idx, i in enumerate(k) if i in k[idx + 1:]]
+            if self.convention == 'McClure-Smith':
+                caesuras.sort(key=lambda idx: (k[idx], idx))
+            return caesuras
+
+        def is_degenerate(k, arity):
+            """Checked here since the arity of a sequence is inferred from
+            its maximum, which is smaller if it misses the largest value."""
+            return (len(set(k)) < arity
+                    or any(i == j for i, j in pairwise(k)))
+
+        def summands(k):
+            """Pairs of basis surjections with their sign in the
+            cocomposition of the basis surjection *k*."""
+            order = {idx: n for n, idx in enumerate(caesuras(k))}
+            block = [idx for idx, i in enumerate(k)
+                     if position <= i < position + arity]
+            for n in range(len(block)):
+                # indices in k of the entries of each factor
+                deleted = block[n + 1:]
+                idxs1 = [idx for idx in range(len(k)) if idx not in deleted]
+                idxs2 = block[n:]
+                k1 = tuple(k[idx] if k[idx] < position
+                           else max(position, k[idx] - arity + 1)
+                           for idx in idxs1)
+                k2 = tuple(k[idx] - position + 1 for idx in idxs2)
+                if (is_degenerate(k1, max(k) - arity + 1)
+                        or is_degenerate(k2, arity)):
+                    continue
+                permutation = ([order[idxs1[idx]] for idx in caesuras(k1)]
+                               + [order[idxs2[idx]] for idx in caesuras(k2)])
+                sign_exp = sum(i > j for i, j in combinations(permutation, 2))
+                yield k1, k2, (-1) ** (sign_exp % 2)
+
+        for k in self.keys():
+            if not 1 <= coord <= len(k):
+                raise TypeError(f'coord = {coord} must be between 1 and the '
+                                f'number of tensor factors {len(k)}')
+            total = max(k[coord - 1])
+            if not 1 <= arity <= total:
+                raise TypeError(f'arity = {arity} must be between 1 and '
+                                f'{total}, the arity of the element')
+            if not 1 <= position <= total - arity + 1:
+                raise TypeError(f'position = {position} must be between 1 and '
+                                f'{total - arity + 1}, the arity of the first '
+                                'factor')
+
+        answer = self.zero()
+        for k, v in self.items():
+            left, surj, right = k[:coord - 1], k[coord - 1], k[coord:]
+            for k1, k2, sign in summands(surj):
+                answer += self.create({left + (k1, k2) + right: sign * v})
+        return answer
+
+    def preferred_rep(self):
+        """Preferred representative of *self*.
+
+        Removes pairs `basis_element: coefficient` which satisfy either of:
+        1) a tensor factor has equal consecutive values, 2) a tensor factor
+        does not represent a surjection, or 3) the coefficient is 0.
+
+        EXAMPLE
+        -------
+        >>> print(SurjectionTensorElement({((1,2), (1,1,2)): 1, ((1,3), (1,)): 1}))
+        0
+
+        """
+        zeros = [k for k in self.keys()
+                 if any(set(surj) != set(range(1, max(surj) + 1))
+                        or any(i == j for i, j in pairwise(surj))
+                        for surj in k)]
+        for k in zeros:
+            del self[k]
         super().preferred_rep()
 
 

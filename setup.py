@@ -14,6 +14,7 @@ notebook_requirements = [
 ]
 
 docs_requirements = [
+    "myst-nb",
     "sphinx",
     "sphinx-rtd-theme",
 ]

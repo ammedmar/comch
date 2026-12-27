@@ -1,0 +1,9 @@
+/* Outputs of notebook cells: plain background, and long chains are wrapped. */
+.rst-content div.cell_output div.highlight,
+.rst-content div.cell_output div.highlight pre {
+    background: #f8f8f8;
+}
+
+.rst-content div.cell_output div.highlight pre {
+    white-space: pre-wrap;
+}

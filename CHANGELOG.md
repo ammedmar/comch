@@ -13,6 +13,12 @@ All notable changes to ComCH are documented in this file.
 - `SurjectionTensorElement`, the class of its values: elements in tensor
   products of copies of the surjection operad, with their boundary and the
   cocomposition of any tensor factor.
+- The online documentation shows the notebooks in full, with their results.
+
+### Fixed
+
+- Notebooks: broken links and missing references, and the range of the index in
+  the formulas of the Alexander-Whitney diagonal and of the table reduction.
 
 ## 0.4.0
 

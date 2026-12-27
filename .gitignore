@@ -7,6 +7,7 @@ notebooks/.jupyter/
 
 # Built docs
 doc/build
+doc/source/notebooks/*.ipynb
 
 # cache
 __pycache__/

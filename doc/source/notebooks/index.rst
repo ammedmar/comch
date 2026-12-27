@@ -2,9 +2,10 @@ Jupyter notebooks
 =================
 
 Guided examples illustrating ComCH's main constructions and workflows.
+The results shown are computed with the documented version of ComCH.
 
 .. toctree::
-   :maxdepth: 0
+   :maxdepth: 1
 
    basics
    surjection

@@ -5,7 +5,7 @@ Cartan coboundaries: even and odd primes
 This notebook presents the even-prime construction first and then its
 odd-prime extension following Cantero-Morán and Medina-Mardones. It constructs
 Cartan relators in the Barratt-Eccles and surjection operads and evaluates
-their chain representatives on standard simplices.
+their chain representatives on standard simplices and cubes.
 
 Contents
 --------

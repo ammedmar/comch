@@ -8,8 +8,8 @@ class Steenrod:
     r"""Chain-level representatives related to Steenrod operations.
 
     This namespace collects convenience methods for evaluating universal
-    chain representatives of Steenrod operations on standard simplices and
-    cubes, and Cartan and Adem coboundaries on standard simplices.
+    chain representatives of Steenrod operations, and of Cartan and Adem
+    coboundaries, on standard simplices and cubes.
 
     """
 
@@ -182,10 +182,11 @@ class Steenrod:
            \left(\beta P_a(x)P_b(y)
            + (-1)^{|x|}P_a(x)\beta P_b(y)\right).
 
-        This method returns the value on the top :math:`n`-simplex of the
-        chain map :math:`z_i \colon C \to C^{\otimes 2r}` obtained by acting
-        with the arity-:math:`r` Cartan homotopy. For ``arity=2`` it is
-        characterized by
+        This method returns the value on the top :math:`n`-simplex, or on the
+        top :math:`n`-cube, of the chain map
+        :math:`z_i \colon C \to C^{\otimes 2r}` obtained by acting with the
+        arity-:math:`r` Cartan homotopy. For ``arity=2`` it is characterized
+        by
 
         .. math::
 
@@ -193,8 +194,10 @@ class Steenrod:
            (\alpha \otimes \alpha \otimes \beta \otimes \beta)z_i(c).
 
         On simplicial chains the action factors through the table reduction
-        morphism to the surjection operad. The Barratt-Eccles action on
-        cubical chains is not yet implemented.
+        morphism to the surjection operad. On cubical chains it is the direct
+        action of the Barratt-Eccles operad, see
+        :meth:`comch.barratt_eccles.BarrattEcclesElement.__call__`. The two
+        correspond under the Cartan-Serre map.
 
         Since :math:`\alpha` and :math:`\beta` can be assumed homogeneous, the
         output is filtered to the summands where the first :math:`r` tensor
@@ -208,8 +211,7 @@ class Steenrod:
         n : :class:`int`
             The degree of the universal basis element.
         shape : :class:`str`, default ``'simplex'``
-            Either ``'simplex'`` or ``'cube'``. The latter currently raises
-            :class:`NotImplementedError`.
+            Either ``'simplex'`` or ``'cube'``.
         convention : :class:`str` or ``None``, default ``None``
             The sign convention of the surjection operad, used when *shape*
             is ``'simplex'``. If ``None``, the McClure-Smith convention is
@@ -220,7 +222,8 @@ class Steenrod:
 
         RETURNS
         -------
-        :class:`comch.simplicial.SimplicialElement`
+        :class:`comch.simplicial.SimplicialElement` or
+        :class:`comch.cubical.CubicalElement`
             The tensor product element representing the Cartan
             :math:`i`-coboundary on the selected universal basis element.
 
@@ -260,8 +263,8 @@ class Steenrod:
         r"""Chain representatives of Adem coboundaries at the even prime.
 
         For integers :math:`q > p \geq 0`, this method returns the value on
-        the top :math:`n`-simplex of the chain map
-        :math:`a_{q,p} \colon C \to C^{\otimes 4}` obtained by acting with
+        the top :math:`n`-simplex, or on the top :math:`n`-cube, of the chain
+        map :math:`a_{q,p} \colon C \to C^{\otimes 4}` obtained by acting with
         the complete Adem coboundary. It includes both the Adem homotopy and
         the two non-symmetric corrections of [BMM, Theorem 0.2.5], and is
         characterized by
@@ -277,8 +280,10 @@ class Steenrod:
         of a single composite :math:`\mathrm{Sq}^q\mathrm{Sq}^p`.
 
         On simplicial chains the action factors through table reduction to
-        the surjection operad. The Barratt-Eccles action on cubical chains
-        is not yet implemented.
+        the surjection operad. On cubical chains it is the direct action of
+        the Barratt-Eccles operad, see
+        :meth:`comch.barratt_eccles.BarrattEcclesElement.__call__`. The two
+        correspond under the Cartan-Serre map.
 
         Since :math:`\alpha` can be assumed homogeneous, the output is
         filtered to the summands where all four tensor factors have equal
@@ -291,8 +296,7 @@ class Steenrod:
         n : :class:`int`
             The degree of the universal basis element.
         shape : :class:`str`, default ``'simplex'``
-            Either ``'simplex'`` or ``'cube'``. The latter currently raises
-            :class:`NotImplementedError`.
+            Either ``'simplex'`` or ``'cube'``.
         convention : :class:`str` or ``None``, default ``None``
             The sign convention of the surjection operad, used when *shape*
             is ``'simplex'``. If ``None``, the McClure-Smith convention is

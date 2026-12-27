@@ -1,6 +1,7 @@
 import unittest
-from itertools import combinations
+from itertools import combinations, product
 
+from comch.barratt_eccles import BarrattEccles
 from comch.cubical import CubicalElement
 from comch.simplicial import SimplicialElement
 from comch.steenrod import Steenrod
@@ -68,9 +69,54 @@ class TestSteenrod(unittest.TestCase):
         }, torsion=3)
         self.assertEqual(odd, expected_odd)
 
-        # the Barratt-Eccles action on cubical chains is not yet implemented
-        with self.assertRaises(NotImplementedError):
-            Steenrod.cartan_coboundaries(0, 3, shape='cube')
+    def test_cartan_coboundaries_cubical(self):
+        # the Cartan-Serre map preserves the Barratt-Eccles action
+        for i, n, arity in ((0, 3, 2), (1, 4, 2), (0, 5, 3)):
+            x = Steenrod.cartan_coboundaries(i, n, shape='cube', arity=arity)
+            y = Steenrod.cartan_coboundaries(i, n, arity=arity)
+            self.assertTrue(y)
+            self.assertEqual(x.cartan_serre_map(), y)
+
+    def test_cartan_relation_on_cubical_cochains(self):
+        r"""End-to-end check of the Cartan relation on the 3-cube.
+
+        For mod-2 cocycles a and b of degree 1, the coboundaries of two
+        functions on the vertices, checks on the top cell that
+
+            (delta zeta_1)(a, b) = (a cup_0 b) cup_1 (a cup_0 b)
+            + (a cup_0 a) cup_0 (b cup_1 b) + (a cup_1 a) cup_0 (b cup_0 b).
+
+        Both sides equal 1, so the check is not vacuous.
+
+        """
+        n = 3
+        cells = list(product((0, 1, 2), repeat=n))
+
+        def coboundary(vertices):
+            return {c for c in cells if c.count(2) == 1
+                    and sum(tuple(e if x == 2 else x for x in c) in vertices
+                            for e in (0, 1)) % 2}
+
+        def value(element, cochains, chain):
+            return sum(v for k, v in element(chain).items()
+                       if all(f in a for f, a in zip(k, cochains))) % 2
+
+        def cup(i, a, b):
+            element = BarrattEccles.may_steenrod_map(2, i, torsion=2)
+            return {c for c in cells if value(
+                element, (a, b), CubicalElement({(c,): 1}, torsion=2))}
+
+        top = (2,) * n
+        a = coboundary({(1, 0, 0)})
+        b = coboundary({(1, 0, 1)})
+        a_b = cup(0, a, b)
+        rhs = [top in cup(1, a_b, a_b),
+               top in cup(0, cup(0, a, a), cup(1, b, b)),
+               top in cup(0, cup(1, a, a), cup(0, b, b))]
+        zeta = BarrattEccles.cartan_homotopy(1)
+        boundary = CubicalElement({(top,): 1}, torsion=2).boundary()
+        self.assertEqual(rhs, [True, True, True])
+        self.assertEqual(value(zeta, (a, a, b, b), boundary), 1)
 
     def test_cartan_relation_on_cochains(self):
         r"""End-to-end check of the Cartan relation on the 4-simplex.
@@ -200,9 +246,13 @@ class TestSteenrod(unittest.TestCase):
         self.assertEqual(Steenrod.adem_coboundaries(1, 0, 3),
                          SimplicialElement(torsion=2))
 
-        # the Barratt-Eccles action on cubical chains is not yet implemented
-        with self.assertRaises(NotImplementedError):
-            Steenrod.adem_coboundaries(1, 0, 1, shape='cube')
+    def test_adem_coboundaries_cubical(self):
+        # the Cartan-Serre map preserves the Barratt-Eccles action
+        for q, p, n in ((3, 1, 3), (3, 0, 4), (2, 1, 4)):
+            x = Steenrod.adem_coboundaries(q, p, n, shape='cube')
+            y = Steenrod.adem_coboundaries(q, p, n)
+            self.assertTrue(y)
+            self.assertEqual(x.cartan_serre_map(), y)
 
     def test_adem_relation_on_cochains(self):
         r"""End-to-end check of the Adem relation for (q, p) = (3, 1).

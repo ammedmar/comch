@@ -11,7 +11,8 @@ Contents
 2. Operadic composition
 3. Complexity filtration
 4. Diagonal map
-5. References
+5. Action on chains
+6. References
 
 A fully interactive cloud-based version of this notebook can be found `here`_.
 

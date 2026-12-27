@@ -2,6 +2,18 @@
 
 All notable changes to ComCH are documented in this file.
 
+## Unreleased
+
+### Added
+
+- Action of the Barratt-Eccles operad on cubical chains, which raised
+  `NotImplementedError`. It is the tensor product of the actions on the chains
+  of the interval, it is compatible with operadic composition, and it
+  corresponds to the action on simplicial chains under the Cartan-Serre map.
+  From arity 3 on it differs from the action of the table reduction.
+- `Steenrod.cartan_coboundaries` and `Steenrod.adem_coboundaries` accept
+  `shape='cube'`.
+
 ## 0.3.1
 
 ### Added

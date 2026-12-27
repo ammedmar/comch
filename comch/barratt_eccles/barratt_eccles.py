@@ -599,8 +599,34 @@ class BarrattEcclesElement(FreeModuleElement):
         cut action of the surjection operad with the Berger-Fresse sign
         convention.
 
-        On cubical elements, a direct action of the Barratt-Eccles operad
-        is used. Its construction is forthcoming.
+        On cubical elements, the action is that of the Barratt-Eccles operad
+        on the tensor product
+
+        .. math::
+            N_\bullet(\square^n) = N_\bullet(\Delta^1)^{\otimes n}
+
+        of :math:`\mathcal E`-coalgebras, defined since :math:`\mathcal E` is
+        a Hopf operad with the Alexander-Whitney diagonal, see
+        :meth:`diagonal`. Explicitly, for :math:`x` a basis element and
+        :math:`c = c_1 \otimes \dots \otimes c_n` a cube,
+
+        .. math::
+            x(c) = \sum \pm \, x^{(1)}(c_1) \otimes \dots \otimes x^{(n)}(c_n),
+
+        where :math:`x^{(1)} \otimes \dots \otimes x^{(n)}` are the summands of
+        the iterated diagonal of :math:`x`, the tensor factors are shuffled,
+        and the signs are those of the Koszul convention.
+
+        In both cases it is a natural equivariant chain map compatible with
+        operadic composition: applying :math:`x \circ_i y` is the same, up to
+        the sign :math:`(-1)^{|x||y|}`, as applying :math:`x` and then
+        :math:`y` to the :math:`i`-th factor. The Cartan-Serre map
+        :meth:`comch.cubical.CubicalElement.cartan_serre_map` commutes with
+        the two actions.
+
+        On cubical elements the action agrees with that of the table reduction
+        of *self* if the arity is at most 2, but not in general. The action
+        ``self.table_reduction()(other)`` is not compatible with composition.
 
         PARAMETERS
         ----------
@@ -628,6 +654,10 @@ class BarrattEcclesElement(FreeModuleElement):
         >>> x = BarrattEcclesElement({((1, 2), (2, 1)): 1})
         >>> print(x(Simplicial.standard_element(2)))
         - ((0,1,2),(0,1)) + ((0,2),(0,1,2)) - ((0,1,2),(1,2))
+        >>> from comch.cubical import Cubical
+        >>> y = BarrattEcclesElement({((1, 2, 3), (3, 1, 2)): 1})
+        >>> print(y(Cubical.standard_element(1)))
+        ((2,),(1,),(2,)) + ((0,),(2,),(2,))
 
         """
         if isinstance(other, SimplicialElement):
@@ -637,10 +667,109 @@ class BarrattEcclesElement(FreeModuleElement):
         raise NotImplementedError
 
     def _cubical_action(self, other, coord=1):
-        """To be constructed: action on the chains of standard cubes."""
-        raise NotImplementedError(
-            'the action of the Barratt-Eccles operad on cubical chains '
-            'is not yet implemented')
+        """The tensor product action on the chains of standard cubes."""
+
+        def on_interval(spx):
+            """The action of a basis element on the interval.
+
+            Returns a list of pairs with the resulting tuple, whose entries
+            are 0, 1 or 2 as for cubes, and its sign. In each permutation but
+            the last an entry is selected. The entries before it which were
+            not yet removed are removed, and none of them, nor the selected
+            one, can have been selected before. An entry of the last
+            permutation is selected in the same way. The selected entries
+            correspond to the interval, the removed ones to its initial
+            vertex and the others to its final vertex. The sign is that of
+            the permutation sorting the selected entries.
+
+            """
+            partial = [((), frozenset())]
+            for permutation in spx:
+                extended = []
+                for selected, removed in partial:
+                    passed = set(removed)
+                    for i in permutation:
+                        if i in removed:
+                            continue
+                        if i in selected:
+                            break
+                        extended.append((selected + (i,), frozenset(passed)))
+                        passed.add(i)
+                partial = extended
+            answer = []
+            for selected, removed in partial:
+                values = tuple(
+                    2 if i in selected else 0 if i in removed else 1
+                    for i in range(1, len(spx[0]) + 1))
+                inversions = sum(i > j for i, j in combinations(selected, 2))
+                answer.append((values, (-1) ** inversions))
+            return answer
+
+        def on_cube(spx, cube):
+            """The action of a basis element on a cube.
+
+            Returns a list of pairs with the resulting tuple of cubes and its
+            sign. The coordinates of the cube are considered in order. The
+            parts of the basis element pass the previous coordinates of the
+            cube, and the new coordinate of each of the resulting cubes
+            passes the previous coordinates of the cubes after it.
+
+            """
+            top, arity = len(spx) - 1, len(spx[0])
+            # position in spx, resulting cubes, their dimensions, sign
+            partial = [(0, ((),) * arity, (0,) * arity, 1)]
+            cube_dim = 0
+            for x in cube:
+                extended = []
+                for start, cubes, dims, sign in partial:
+                    if x != 2:
+                        # only elements of degree 0 act non-trivially
+                        extended.append(
+                            (start, tuple(c + (x,) for c in cubes),
+                             dims, sign))
+                        continue
+                    for end in range(start, top + 1):
+                        part = spx[start:end + 1]
+                        if part not in intervals:
+                            intervals[part] = on_interval(part)
+                        for values, new_sign in intervals[part]:
+                            sign_exp = (end - start) * cube_dim
+                            after = sum(dims)
+                            for value, dim in zip(values, dims):
+                                after -= dim
+                                if value == 2:
+                                    sign_exp += after
+                            extended.append((
+                                end,
+                                tuple(c + (value,)
+                                      for c, value in zip(cubes, values)),
+                                tuple(dim + (value == 2)
+                                      for dim, value in zip(dims, values)),
+                                sign * new_sign * (-1) ** (sign_exp % 2)))
+                partial = extended
+                cube_dim += x == 2
+            return [(cubes, sign) for end, cubes, _, sign in partial
+                    if end == top]
+
+        if not self or not other:
+            return other.zero()
+        if self.degree is None or self.arity is None:
+            raise TypeError('defined for homogeneous elements only')
+        if other.arity < coord:
+            raise TypeError(f'arity = {other.arity} < coord = {coord}')
+        if self.torsion != other.torsion:
+            raise TypeError('only defined for equal attribute torsion')
+
+        intervals = {}
+        data = {}
+        for (k1, v1), (k2, v2) in product(self.items(), other.items()):
+            left, cube, right = k2[:coord - 1], k2[coord - 1], k2[coord:]
+            deg_left = sum(c.dimension for c in left)
+            coefficient = (-1) ** (deg_left * self.degree) * v1 * v2
+            for cubes, sign in on_cube(k1, cube):
+                key = left + cubes + right
+                data[key] = data.get(key, 0) + sign * coefficient
+        return other.create(data)
 
     def preferred_rep(self):
         """Preferred representative of *self*.

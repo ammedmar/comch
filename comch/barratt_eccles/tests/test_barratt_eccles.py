@@ -322,10 +322,102 @@ class TestBarrattEcclesElement(unittest.TestCase):
             self.assertEqual(x(c, coord),
                              x.table_reduction()(c, coord))
 
-    def test_call_cubical_not_implemented(self):
+    def test_call_cubical(self):
+        # on the interval, the coefficient is the sign sorting the entries
+        # selected in the rows
+        interval = Cubical.standard_element(1)
+        x = BarrattEcclesElement({((1, 2, 3), (3, 1, 2)): 1})
+        self.assertEqual(x(interval), CubicalElement({
+            ((2,), (1,), (2,)): 1, ((0,), (2,), (2,)): 1}))
+        y = BarrattEcclesElement({((2, 1, 3), (1, 2, 3)): 1})
+        self.assertEqual(y(interval), CubicalElement({
+            ((2,), (2,), (1,)): -1}))
+        # not determined by the table reduction, which is zero
+        z = BarrattEcclesElement({((1, 2, 3), (1, 3, 2), (3, 1, 2)): 1})
+        self.assertFalse(z.table_reduction())
+        self.assertEqual(z(Cubical.standard_element(2)), CubicalElement({
+            ((0, 2), (2, 1), (2, 2)): -1}))
+
+    def test_call_cubical_degree_zero(self):
+        c = Cubical.standard_element(3)
+        x = BarrattEcclesElement({((1, 2, 3),): 1})
+        self.assertEqual(x(c), c.iterated_diagonal(2))
+
+    def test_call_cubical_chain_map(self):
+        c = CubicalElement({((2, 1, 2),): 1, ((2, 2, 0),): 2})
+        cases = [(r, d, c) for r, d in ((2, 1), (2, 2), (3, 1))]
+        cases += [(2, 3, Cubical.standard_element(3)),
+                  (3, 2, Cubical.standard_element(2))]
+        for r, d, c in cases:
+            for k in basis(r, d):
+                x = BarrattEcclesElement({k: 1})
+                with self.subTest(k=k):
+                    self.assertEqual(
+                        x(c).boundary() - (-1) ** d * x(c.boundary()),
+                        x.boundary()(c))
+
+    def test_call_cubical_equivariance(self):
+        c = Cubical.standard_element(2)
+        for r, d in ((2, 2), (3, 1)):
+            for k in basis(r, d):
+                x = BarrattEcclesElement({k: 1})
+                for pi in permutations(range(1, r + 1)):
+                    rho = SymmetricRingElement({pi: 1})
+                    self.assertEqual((rho * x)(c), rho * x(c))
+
+    def test_call_cubical_composition(self):
+        c = Cubical.standard_element(2)
+        for r, d, s, e in ((2, 1, 2, 0), (2, 1, 2, 1), (2, 2, 2, 1),
+                           (2, 1, 3, 1), (3, 1, 2, 1)):
+            for k1, k2 in product(basis(r, d)[:12], basis(s, e)[:6]):
+                x = BarrattEcclesElement({k1: 1})
+                y = BarrattEcclesElement({k2: 1})
+                for i in range(1, r + 1):
+                    with self.subTest(x=k1, y=k2, i=i):
+                        self.assertEqual(x.compose(y, i)(c),
+                                         (-1) ** (d * e) * y(x(c), i))
+
+    def test_call_cubical_table_reduction(self):
+        for n, d in product(range(4), range(5)):
+            c = Cubical.standard_element(n)
+            for k in basis(2, d):
+                x = BarrattEcclesElement({k: 1})
+                self.assertEqual(x(c), x.table_reduction()(c))
+        # it does not hold in greater arities
+        x = BarrattEcclesElement({((1, 2, 3), (3, 1, 2)): 1}, torsion=2)
+        c = Cubical.standard_element(2, torsion=2)
+        self.assertNotEqual(x(c), x.table_reduction()(c))
+
+    def test_call_cubical_cartan_serre_map(self):
+        for r, d, n in ((2, 1, 3), (2, 2, 3), (3, 1, 3), (3, 2, 2)):
+            for k, cube in product(basis(r, d)[::7],
+                                   product((0, 1, 2), repeat=n)):
+                x = BarrattEcclesElement({k: 1})
+                c = CubicalElement({(cube,): 1})
+                self.assertEqual(x(c).cartan_serre_map(),
+                                 x(c.cartan_serre_map()))
+
+    def test_call_cubical_on_factor(self):
+        x = BarrattEcclesElement({((1, 2), (2, 1)): 1}, torsion=3)
+        c = CubicalElement({((2,), (2,), (1,)): 1}, torsion=3)
+        self.assertEqual(x(c, 1), CubicalElement(
+            {((2,), (2,), (2,), (1,)): 1}, torsion=3))
+        # the element of degree 1 passes the first factor
+        self.assertEqual(x(c, 2), CubicalElement(
+            {((2,), (2,), (2,), (1,)): -1}, torsion=3))
+        self.assertFalse(x(c, 3))
+
+    def test_call_cubical_input(self):
         x = BarrattEcclesElement({((1, 2), (2, 1)): 1})
-        with self.assertRaises(NotImplementedError):
-            x(Cubical.standard_element(2))
+        c = Cubical.standard_element(2)
+        self.assertEqual(x.zero()(c), c.zero())
+        self.assertEqual(x(c.zero()), c.zero())
+        with self.assertRaises(TypeError):
+            x(c, 2)
+        with self.assertRaises(TypeError):
+            x(Cubical.standard_element(2, torsion=3))
+        with self.assertRaises(TypeError):
+            (x + BarrattEcclesElement({((1, 2),): 1}))(c)
 
 
 class TestBarrattEccles(unittest.TestCase):

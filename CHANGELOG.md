@@ -2,7 +2,12 @@
 
 All notable changes to ComCH are documented in this file.
 
-## Unreleased
+## 0.4.0
+
+Existing programs can be affected, in some cases without an error, by the two
+items under "Changed": the equality of elements, and the default convention of
+`Surjection.steenrod_operation_representative`. Calls with `coord` less than 1
+now raise an error, see "Fixed".
 
 ### Added
 
